@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DocZ | HU03 — Gestão de Faturamentos (v15)</title>
+<style>
+  :root{--navy:#263640;--navy2:#324553;--blue:#4c7896;--blue2:#37627e;--green:#6dac38;--green2:#3a812a;--gray:#e9e9e9;--border:#c9cdd0;--ink:#3c4449;--muted:#77828a;--paper:#f9f9f9;--shadow:0 9px 35px #0003}
+  *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:var(--ink);background:#f2f2f2}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #408fcb;outline-offset:1px}button{border:0}a{color:#195c90;text-decoration:none}a:hover{text-decoration:underline}
+  .sidebar{position:fixed;inset:0 auto 0 0;width:171px;background:linear-gradient(105deg,#253540,#24323c);color:#cbd4da;overflow-y:auto;z-index:2;border-right:1px solid #1d2830}
+  .logo{height:107px;display:flex;align-items:flex-start;justify-content:center;padding-top:13px;font-size:52px;line-height:1;font-weight:300;letter-spacing:-5px;color:#f1f5f8}.logo .z{color:#45a0d9;font-style:italic;text-shadow:2px 1px #caa531;transform:skew(-8deg);display:inline-block}.dotline{text-align:center;margin-top:-3px;color:#507080;letter-spacing:3px;font-size:10px}.side-search{display:flex;height:24px;margin:13px 6px 34px;background:#1d2933;border:1px solid #33454f}.side-search input{background:none;border:0;color:#fff;width:100%;min-width:0;padding:5px;font-size:10px}.side-search span{padding:5px;background:#3f5360}.snav a,.snav .heading{display:flex;align-items:center;gap:11px;padding:13px 10px;color:#dce5ea;font-size:10px;font-weight:bold;border-top:1px solid #31424e;border-bottom:1px solid #1d2b35;text-transform:uppercase;min-height:35px}.snav a:hover{background:#354d60;text-decoration:none}.snav .heading{background:linear-gradient(#3c6380,#2e516a);color:white}.snav .sym{display:inline-flex;align-items:center;justify-content:center;width:14px;font-size:14px}.snav .sub{display:block;padding:11px 13px 11px 20px;font-weight:normal;text-transform:none;font-size:11px;min-height:0;color:#d3dce2}.snav .sub:before{content:'· ';color:#8293a0}.snav .sub.active{background:#1b2933;color:white;border-left:3px solid #80b5d4;padding-left:17px}
+  .topbar{height:31px;background:linear-gradient(#29363f,#1f2b33);margin-left:171px;display:flex;align-items:center;justify-content:flex-end;gap:0;color:#eef3f5;font-size:10px;white-space:nowrap;overflow:hidden}.topbar span{padding:8px 12px;border-left:1px solid #40515b}.topbar .homolog{color:#ffe052;font-weight:bold}.topbar .alert{background:#bd2337;color:white;font-weight:bold;margin-left:4px;padding:3px 5px;border-radius:2px}
+  .page{margin-left:171px;min-height:calc(100vh - 31px);padding:23px 26px 60px}.crumb{border:1px solid #c9ced1;background:linear-gradient(#fcfcfc,#eeeeee);border-radius:2px;min-height:37px;display:flex;align-items:center;gap:11px;padding:0 14px;margin-bottom:35px;color:#53616a}.crumb strong{color:#262e34}.pane{background:#f8f8f8;border:1px solid #c7c9cb;border-radius:2px;margin-bottom:23px;box-shadow:0 1px 2px #ddd}.pane-head{height:35px;border-bottom:1px solid #c8cacc;background:linear-gradient(#fdfdfd,#e8e8e8);display:flex;align-items:center;font-weight:bold;color:#333}.pane-head .head-icon{display:grid;place-items:center;width:36px;height:34px;border-right:1px solid #d3d3d3;color:#879198;font-size:18px;margin-right:11px}.pane-body{padding:18px 22px 20px}
+  .filter-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:17px 27px;align-items:end}.filter-grid .field{display:grid;grid-template-columns:85px minmax(0,1fr);align-items:center;gap:9px}.filter-grid label{text-align:right;white-space:nowrap;font-size:11px;color:#50575c}.filter-grid .field input,.filter-grid select,.f-control{min-height:27px;padding:4px 8px;background:#fff;border:1px solid #ced2d4;border-radius:2px;width:100%;color:#465158;min-width:0}.date-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.date-pair .field{grid-template-columns:73px minmax(0,1fr)}.filter-actions{display:flex;gap:12px;justify-content:flex-end;align-items:end}.btn{border:1px solid transparent;border-radius:3px;padding:8px 16px;font-size:11px;font-weight:bold;white-space:nowrap;min-height:30px}.btn-blue{color:#fff;border-color:#315b76;background:linear-gradient(#668eab,#35607d);text-shadow:0 -1px #34566f}.btn-green{color:white;border-color:#377f2a;background:linear-gradient(#74bc52,#398829);text-shadow:0 -1px #326923}.btn-gray{color:#4e5458;border-color:#c2c5c7;background:linear-gradient(#fafafa,#e3e3e3)}.btn-blue:hover,.btn-green:hover{filter:brightness(1.06)}
+  .table-options{display:flex;align-items:center;justify-content:flex-end;gap:7px;padding:11px 13px;font-size:10px}.table-options select{font-size:11px;padding:2px;border:1px solid #cbd0d3;background:white}.scroll-table{overflow-x:auto;max-width:100%}table{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap}thead th{background:linear-gradient(#f9f9f9,#ececec);color:#464a50;font-weight:normal;text-align:left;padding:10px 8px;border:1px solid #d3d7da}tbody td{border:1px solid #e0e1e2;padding:10px 8px;vertical-align:middle}tbody tr:nth-child(odd){background:#fff}tbody tr:nth-child(even){background:#f3f3f3}tbody tr:hover{background:#eef5fa}.issue{color:#126099;text-decoration:underline;cursor:pointer;background:none;padding:0;font-size:11px}.status{display:inline-block;padding:4px 10px;border-radius:3px;font-size:10px;font-weight:bold;min-width:91px;text-align:center;border:1px solid}.status-apuracao{background:#fff6d9;border-color:#e6ce6f;color:#745d0b}.status-apurado{background:#e6f1fa;border-color:#a0c6dd;color:#285a7c}.status-faturado{background:#e6f1d6;border-color:#9bc17a;color:#386524}.status-cancelado{background:#ffeceb;border-color:#f2aaa4;color:#9d3838}.actionset{display:flex;gap:4px;white-space:nowrap;align-items:center;justify-content:center}.action-icon{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;border:1px solid transparent;border-radius:3px;background:transparent;color:#245e90;padding:4px;transition:background .12s,border-color .12s}.action-icon svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;pointer-events:none}.action-icon:not(:disabled):hover,.action-icon:focus-visible{background:#e8f1f8;border-color:#b9d3e5}.action-icon:disabled{color:#a1aab1;opacity:.6}.action-icon.success{color:#358142}.action-icon.success:not(:disabled):hover{background:#edf8ed;border-color:#b6d7ba}.action-icon.danger{color:#b34c4e}.action-icon.danger:not(:disabled):hover{background:#fff0ef;border-color:#efc7c4}.scroll-table th:last-child,.scroll-table td:last-child{text-align:center}.table-footer{display:flex;justify-content:space-between;align-items:center;padding:11px;gap:12px;background:linear-gradient(#fafafa,#eee);font-size:11px}.table-footer input{border:1px solid #cfd3d6;padding:5px;width:185px;background:#fff}.pagination{display:flex;align-items:center;gap:4px}.pagination button{border:1px solid #c3c7ca;border-radius:3px;background:linear-gradient(#fdfdfd,#ddd);color:#505960;padding:4px 8px;font-size:11px}.pagination button:disabled{color:#b0b6bc}.empty{padding:23px;color:#6a7982;text-align:center}.footer{position:fixed;left:171px;bottom:0;right:0;background:linear-gradient(#eeeeee,#e1e1e1);border-top:1px solid #ddd;height:37px;padding:12px 27px;color:#777;font-size:10px;font-style:italic;z-index:1}.toast{position:fixed;right:30px;bottom:55px;max-width:490px;background:#eaf6ed;color:#305e3a;border:1px solid #afcfb4;padding:13px 18px;border-radius:4px;box-shadow:0 3px 15px #0002;z-index:60;font-size:12px;display:none}.toast.warning{background:#fff5e2;color:#735716;border-color:#e6c581}.toast.show{display:block}
+  .veil{position:fixed;inset:0;background:#14212bc2;z-index:25;display:none;align-items:center;justify-content:center;padding:15px}.veil.show{display:flex}.modal{width:min(770px,96vw);max-height:95vh;overflow-y:auto;background:#fff;border:1px solid #606970;border-radius:5px;box-shadow:var(--shadow)}.modal-head{height:42px;background:linear-gradient(#405462,#283c49);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:17px;font-weight:bold}.close{font-size:24px;background:transparent;color:#fff;line-height:1;padding:4px}.modal-body{padding:18px 19px 15px}.formrow{display:grid;grid-template-columns:128px 1fr;align-items:center;gap:11px;margin-bottom:14px}.formrow>label{font-weight:bold;color:#444}.formrow input,.formrow select,.formrow textarea{border:1px solid #c9ced2;border-radius:3px;background:#fff;min-height:31px;padding:6px 9px;width:100%;color:#34434c}.formrow textarea{min-height:67px;resize:vertical;line-height:1.5}.formrow input:disabled{background:#eee}.splitrow{display:grid;grid-template-columns:1fr 1fr;gap:15px}.splitrow .formrow{grid-template-columns:128px minmax(0,1fr)}.splitrow .formrow:last-child{grid-template-columns:70px minmax(0,1fr)}.line-chooser{position:relative}.multi-input{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:33px;border:1px solid #c9ced2;border-radius:3px;background:#fff;padding:4px;cursor:pointer}.chip{background:#d6e6f4;color:#234d6b;padding:5px 7px;border-radius:3px;display:flex;gap:9px;align-items:center;font-size:12px}.chip button{color:#335872;background:transparent;padding:0 2px;font-size:14px}.muted{color:#8a979d;font-size:11px}.chooser-arrow{margin-left:auto;padding-right:6px;color:#64717b}.multi-menu{display:none;position:absolute;top:100%;left:0;right:0;border:1px solid #bcc7cc;box-shadow:0 4px 12px #0002;background:#fff;z-index:4;padding:5px}.multi-menu.open{display:block}.multi-menu label{display:flex;align-items:center;gap:9px;padding:9px;cursor:pointer}.multi-menu label:hover{background:#edf5fb}.multi-menu input{width:auto;min-height:0}.readonly{background:#eaeaea!important;color:#555!important}.infobox{border:1px solid #91b8e8;background:linear-gradient(#e6f1ff,#dbeafa);padding:14px 17px;border-radius:4px;margin:17px 0 13px;color:#18456e}.infobox .infohead{font-size:13px;font-weight:bold;display:flex;align-items:center;gap:12px;margin-bottom:11px}.infobox .i{border:2px solid #2f6796;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;font-weight:bold}.refitem{padding:7px 0 7px 34px;font-size:12px;color:#273d4b}.infobox .explain{border-top:1px solid #a8c7e5;margin:9px 0 0 34px;padding-top:10px;color:#566673;font-size:11px;font-style:italic}.hintline{padding:10px 12px;background:#f0f2f4;border:1px solid #d5dce2;border-radius:4px;color:#67747d;font-size:11px}.modal-bottom{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-top:22px}.modal-bottom .btn{min-width:133px}.modal-bottom .btn-green{min-width:168px}.legal{font-size:10px;color:#888}.message{padding:9px 12px;border-radius:3px;margin:9px 0 12px;font-size:11px;color:#8c5828;background:#fff6e7;border:1px solid #f2d7b0;display:none}.message.show{display:block}.data-list{display:grid;grid-template-columns:140px 1fr;border:1px solid #e0e4e6}.data-list dt,.data-list dd{margin:0;padding:10px 12px;border-bottom:1px solid #e0e4e6}.data-list dt{background:#f5f6f7;font-weight:bold}.data-list dd{overflow-wrap:anywhere}.data-list dt:last-of-type,.data-list dd:last-of-type{border-bottom:0}.subhead{font-size:13px;font-weight:bold;border-bottom:1px solid #d4d9dc;padding:8px 0;color:#3f5968;margin:13px 0}.row-flex{display:flex;justify-content:space-between;gap:14px;align-items:center}.pills{display:flex;gap:6px;flex-wrap:wrap}.pill{border:1px solid #b4cddd;background:#edf5fb;color:#456879;border-radius:3px;padding:4px 8px;font-size:11px}.confirm-text{font-size:13px;line-height:1.65;padding:10px 3px 20px}.demo-indicator{border:1px dashed #b4bec6;background:#f6f8f9;color:#75828b;padding:6px 10px;font-size:10px;display:inline-block}
+  /* Consulta unificada: dados gerais + resultado no mesmo pop-up */
+  .modal.detail-modal{width:min(850px,96vw)}
+  .report-banner{background:#fff8e6;border:1px solid #e2c47f;border-left:4px solid #ba8730;border-radius:3px;padding:12px 14px;color:#654b1d;margin:12px 0;line-height:1.5}
+  .report-banner strong{display:block;font-size:13px;margin-bottom:4px}
+  .report-file-preview{border:1px solid #d4dde5;background:#f3f6f9;padding:10px 12px;margin:13px 0;border-radius:3px;overflow-wrap:anywhere;font-size:11px}
+  .report-file-preview b{display:block;color:#305572;margin-bottom:4px}
+  .report-legend{font-size:10px;color:#647582;padding:8px 0}
+  /* v14 — resumos por linha e desconsiderados agrupados, sem listar milhares de DCs */
+  .sum-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px;margin:10px 0 7px}
+  .sum-head h4{margin:0;color:#385b71;font-size:12px}
+  .sum-head small{color:#758692;font-size:10px}
+  .exclusion-table{overflow-x:auto;margin-top:8px}
+  .exclusion-table table{white-space:normal;font-size:11px}
+  .exclusion-table th,.exclusion-table td{text-align:left!important;padding:8px 10px}
+  .exclusion-table td:last-child{text-align:right!important;font-weight:bold}
+  .warning-box{margin:11px 0;padding:12px 13px;border-left:4px solid #d1a03d;border-top:1px solid #e5d2a7;border-bottom:1px solid #e5d2a7;border-right:1px solid #e5d2a7;background:#fff8e9;color:#6c521d;line-height:1.5}
+  .warning-box b{display:block;margin-bottom:4px;color:#69450e}
+  .bill-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:13px 0}
+  .bill-stat{padding:12px;border:1px solid #d9e1e6;background:#f5f8fa;border-radius:4px}
+  .bill-stat .val{font-size:17px;font-weight:bold;color:#355d7c;display:block;margin-top:4px}
+  .bill-stat .val.negative{color:#9a4e32}
+  .bill-stat small{color:#74848d}
+  .snapshot-summary{padding:10px 12px;background:#f0f6f0;border:1px solid #bed7be;border-radius:3px;margin:10px 0;font-size:11px}
+  .snapshot-summary strong{color:#3e6d42}
+  .three-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 10px}
+  .three-tabs span{display:inline-block;padding:7px 9px;background:#f0f4f7;color:#426278;border:1px solid #d2dfe6;border-radius:3px;font-size:11px}
+  .report-preview-brief{background:#f7f9fb;border:1px solid #d6e0e7;padding:12px;margin:10px 0}
+  .report-preview-brief summary{cursor:pointer;color:#34607c;font-weight:bold}
+  .report-preview-brief table{margin-top:9px;white-space:normal}
+  .report-preview-brief th,.report-preview-brief td{text-align:left!important}
+  @media(max-width:570px){.bill-stats{grid-template-columns:1fr}}
+  .detail-headline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:13px}
+  .detail-section{margin:0 0 16px}
+  .detail-section h3{margin:0 0 10px;font-size:12px;color:#3f5968;border-bottom:1px solid #d5dce0;padding-bottom:8px}
+  .detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid #e0e4e6;border-left:1px solid #e0e4e6}
+  .detail-field{display:grid;grid-template-columns:minmax(100px,39%) minmax(0,1fr);border-right:1px solid #e0e4e6;border-bottom:1px solid #e0e4e6;min-width:0}
+  .detail-field.wide{grid-column:1 / -1;grid-template-columns:19.5% minmax(0,1fr)}
+  .detail-field dt,.detail-field dd{margin:0;padding:9px 11px;font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+  .detail-field dt{background:#f2f4f5;color:#3e484f;font-weight:bold}
+  .detail-field dd{background:white}
+  .detail-metrics{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:11px}
+  .detail-metric{background:#f5f8fa;border:1px solid #d8e1e6;border-radius:3px;padding:8px 12px;flex:1;min-width:125px}
+  .detail-metric span{display:block;color:#697983;font-size:10px;margin-bottom:4px}
+  .detail-metric b{font-size:13px;color:#34566f}
+  .detail-note{padding:9px 11px;border:1px solid #d8e0e6;background:#f1f4f6;border-radius:3px;color:#637682;font-size:11px;line-height:1.45;margin-top:10px}
+  .detail-note.pending{background:#fff9e9;border-color:#e6d9ac;color:#806a30}
+  .detail-actions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap;align-items:center}
+  .detail-actions .btn{min-width:100px}
+  .detail-actions .btn.danger-btn{border-color:#cb6b6b;color:#a43b3b;background:linear-gradient(#fff,#f5e5e5)}
+  .detail-modal .modal-bottom{padding-top:15px;border-top:1px solid #e0e4e6;margin-top:16px}
+  @media(max-width:740px){.detail-grid{grid-template-columns:1fr}.detail-field.wide{grid-column:auto;grid-template-columns:minmax(100px,39%) minmax(0,1fr)}.detail-headline{align-items:flex-start}.detail-actions{width:100%}.detail-actions button{flex:1}}
+  @media(max-width:1280px){.filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.date-pair{grid-column:1;grid-row:3}.filter-actions{grid-column:2;grid-row:3}.page{padding-left:14px;padding-right:14px}}
+
+  @media(max-width:740px){.sidebar{width:53px}.logo{font-size:29px;letter-spacing:-3px;height:63px}.dotline,.side-search,.snav a:not(.heading),.snav .sub{display:none}.snav .heading{justify-content:center;padding:12px 4px;font-size:0}.snav .heading .sym{font-size:17px}.topbar,.page{margin-left:53px}.topbar span:not(.homolog){display:none}.page{padding:15px 9px 55px}.crumb{margin-bottom:16px}.filter-grid{grid-template-columns:1fr}.filter-grid .field{grid-template-columns:90px minmax(0,1fr)}.date-pair,.filter-actions{grid-column:auto;grid-row:auto}.filter-actions{justify-content:stretch}.filter-actions button{flex:1;padding:7px}.footer{left:53px}.modal{max-height:96vh}.modal-body{padding:14px}.formrow,.splitrow .formrow,.splitrow .formrow:last-child{grid-template-columns:1fr;gap:5px}.splitrow{gap:0}.infobox .explain{margin-left:0}.refitem{padding-left:4px}.modal-bottom{flex-wrap:wrap}.modal-head{font-size:14px}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="logo">Doc<span class="z">Z</span></div><div class="dotline">▪▪▪</div>
+  <div class="side-search"><input placeholder="pesquisar..." aria-label="Pesquisar no menu"><span>⌕</span></div>
+  <nav class="snav" aria-label="Menu principal">
+    <a href="#" data-demo><span class="sym">⌂</span> PAINEL</a>
+    <a href="#" data-demo><span class="sym">▣</span> SMARTDOCS</a>
+    <a href="#" data-demo><span class="sym">▤</span> PROJETOS</a>
+    <a href="#" data-demo><span class="sym">⌕</span> PESQUISAR</a>
+    <a href="#" data-demo><span class="sym">▦</span> DADOS DO REPOSITÓRIO</a>
+    <a href="#" data-demo><span class="sym">▥</span> STORAGE</a>
+    <a href="#" data-demo><span class="sym">▤</span> SOLICITAÇÕES</a>
+    <a href="#" data-demo><span class="sym">◩</span> CONFIGURAÇÕES</a>
+    <div class="heading"><span class="sym">▣</span> FATURAMENTO</div>
+    <a href="#" class="sub active" id="menu-faturamentos">Faturamentos</a>
+    <a href="#" class="sub" data-demo>Itens de Faturamento</a>
+    <a href="#" class="sub" data-demo>Regras de Medição</a>
+    <a href="#" class="sub" data-demo>Relatórios</a>
+    <div class="heading"><span class="sym">▤</span> RELATÓRIOS</div>
+    <a href="#" class="sub" data-demo>Central de Downloads</a>
+  </nav>
+</aside>
+<header class="topbar"><span class="homolog">AMBIENTE DE HOMOLOGAÇÃO MYSQL</span><span>Agência Nacional de Mineração</span><span>214 | ANM NACIONAL - REGIONAL SP</span><span>◉ &nbsp; USUÁRIO SOS</span><span>↪ &nbsp; Logout</span><span>ⓘ</span><span>♟ <b class="alert">2</b></span><span>Componentes</span></header>
+<main class="page">
+  <div class="crumb" id="breadcrumb"><b>⌂</b><span>Serviços</span><span>›</span><strong>Faturamento</strong></div>
+  <div id="billing-view">
+  <section class="pane" aria-labelledby="search-heading">
+    <div class="pane-head"><span class="head-icon">≡</span><span id="search-heading">Pesquisa</span></div>
+    <div class="pane-body">
+      <div class="filter-grid">
+        <div class="field"><label for="f-project">Projeto:</label><select id="f-project"></select></div>
+        <div class="field"><label for="f-contract">Contrato:</label><select id="f-contract"></select></div>
+        <div class="field"><label for="f-service">Linha de serviço:</label><select id="f-service"></select></div>
+        <div class="field"><label for="f-status">Situação:</label><select id="f-status"><option value="">Todas</option><option>Em apuração</option><option>Apurado</option><option>Faturado</option><option>Cancelado</option></select></div>
+        <div class="date-pair"><div class="field"><label for="f-start">Data Inicial:</label><input type="date" id="f-start"></div><div class="field"><label for="f-end">Data Final:</label><input type="date" id="f-end"></div></div>
+        <div class="filter-actions"><button class="btn btn-blue" id="btn-search">PESQUISAR</button><button class="btn btn-green" id="btn-new">NOVO FATURAMENTO</button></div>
+      </div>
+    </div>
+  </section>
+  <section class="pane" aria-labelledby="list-heading"><div class="pane-head"><span class="head-icon">≡</span><span id="list-heading">Faturamentos cadastrados</span></div>
+    <div class="table-options"><span>Mostrar</span><select id="page-size"><option>10</option><option>5</option><option>20</option></select><span>registros</span></div>
+    <div class="scroll-table"><table><thead><tr><th>Nº</th><th>Projeto</th><th>Contrato</th><th>Linha(s) de serviço</th><th>Referência(s)</th><th>Período</th><th>Itens</th><th>Situação</th><th>Criado em</th><th>Responsável</th><th>Ações</th></tr></thead><tbody id="tbody"></tbody></table></div>
+    <div class="table-footer"><div><label for="quick">Buscar: </label><input id="quick" type="search" placeholder="Número, projeto, serviço..."></div><div class="pagination"><button id="first">Primeiro</button><button id="prev">Anterior</button><span id="pagenum">1 de 1</span><button id="next">Seguinte</button><button id="last">Último</button></div></div>
+  </section>
+    </div>
+</main>
+<div class="footer">Protótipo HU03 · Gestão de Faturamentos</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="veil" id="veil" aria-hidden="true"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><span id="modal-title">Novo Faturamento</span><button type="button" class="close" id="modal-close" aria-label="Fechar">×</button></div><div class="modal-body" id="modal-content"></div></section></div>
+<template id="form-template">
+  <form id="billing-form" novalidate>
+    <div class="formrow"><label for="m-project">Projeto :</label><select id="m-project" required></select></div>
+    <div class="formrow"><label for="m-contract">Contrato :</label><select id="m-contract" required></select></div>
+    <div class="formrow"><label for="service-trigger">Linha(s) de Serviço :</label><div class="line-chooser"><div class="multi-input" id="service-trigger" role="button" tabindex="0" aria-label="Escolher linhas de serviço" aria-expanded="false"><span id="chosen-services" style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;flex:1"></span><span class="chooser-arrow">▾</span></div><div class="multi-menu" id="service-menu"></div></div></div>
+    <div class="splitrow"><div class="formrow"><label for="m-start">Data Inicial :</label><input type="date" id="m-start" required></div><div class="formrow"><label for="m-end">Data Final :</label><input type="date" id="m-end" required></div></div>
+    <div class="formrow"><label for="m-status">Situação inicial :</label><input id="m-status" class="readonly" value="Em apuração" disabled></div>
+    <div class="formrow"><label for="m-note">Observações :</label><textarea id="m-note" placeholder="Informações adicionais da apuração (opcional)"></textarea></div>
+    <div class="infobox"><div class="infohead"><span class="i">i</span><span>Referências para apuração</span></div><div id="ref-items"></div><div class="explain">As referências são determinadas conforme a configuração do projeto e da linha de serviço.</div></div>
+    <div class="hintline">▤ &nbsp; A apuração identifica os itens elegíveis. O espelho histórico definitivo será gerado somente após a ação Faturar.</div>
+    <div class="message" id="form-error" role="alert"></div>
+    <div class="modal-bottom"><span class="legal">DOCZ — Protótipo para validação</span><div style="display:flex;gap:12px"><button type="button" class="btn btn-gray" id="form-cancel">CANCELAR</button><button type="submit" class="btn btn-green" id="form-submit">INICIAR APURAÇÃO</button></div></div>
+  </form>
+</template>
+<script>
+(() => {
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const projects={
+    emgea:{label:'358 | EMGEA',contracts:[{id:'CT-2026-014',label:'CT-2026-014 | Produção Documental'}],references:{index:'Indexado',digital:'Concluído'}},
+    anmsp:{label:'214 | ANM NACIONAL - REGIONAL SP',contracts:[{id:'CT-2026-008',label:'CT-2026-008 | Produção Documental'}],references:{index:'Indexado',digital:'Concluído'}},
+    anmrj:{label:'159 | ANM NACIONAL - REGIONAL RJ',contracts:[{id:'CT-2026-011',label:'CT-2026-011 | Produção Documental'}],references:{index:'Indexado',digital:'Concluído'}}
+  };
+  const serviceLabels={index:'Indexação Documental',digital:'Digitalização Documental'};
+  const sample=[
+    {id:'FAT-0001',project:'emgea',contract:'CT-2026-014',services:['index'],start:'2026-10-01',end:'2026-10-31',items:null,volume:'A apurar',status:'Em apuração',created:'01/11/2026 09:15',owner:'Usuário SOS',note:'Apuração da indexação no período selecionado.'},
+    {id:'FAT-0002',project:'emgea',contract:'CT-2026-014',services:['digital'],start:'2026-10-01',end:'2026-10-31',items:812,volume:'12.450 imagens',discardedItems:66,discardedVolume:'790 imagens',status:'Apurado',created:'01/11/2026 09:40',owner:'Usuário SOS',note:'Produção documental consolidada.'},
+    {id:'FAT-0003',project:'anmsp',contract:'CT-2026-008',services:['index'],start:'2026-09-01',end:'2026-09-30',items:178,volume:'178 DCs',status:'Faturado',created:'05/10/2026 10:02',owner:'Usuário Técnico',note:''},
+    {id:'FAT-0004',project:'anmsp',contract:'CT-2026-008',services:['digital'],start:'2026-09-01',end:'2026-09-30',items:530,volume:'8.920 imagens',status:'Faturado',created:'12/10/2026 16:30',owner:'Usuário Técnico',note:'Exemplo de faturamento efetivado com histórico de correção.'},
+    {id:'FAT-0005',wasBilled:true,project:'anmrj',contract:'CT-2026-011',services:['index'],start:'2026-10-01',end:'2026-10-15',items:96,volume:'96 DCs',status:'Cancelado',created:'17/10/2026 14:05',owner:'Área de Faturamento',note:''},
+    {id:'FAT-0006',project:'anmrj',contract:'CT-2026-011',services:['digital'],start:'2026-10-16',end:'2026-10-31',items:320,volume:'5.600 imagens',status:'Faturado',created:'02/11/2026 11:27',owner:'Área de Faturamento',note:''}
+  ];
+  // Registros de amostra com exclusões e FATs de origem.
+  // Estes registros são fictícios e existem apenas no navegador desta versão.
+  const casesV14=[
+    {id:'FAT20261100021',project:'emgea',contract:'CT-2026-014',services:['digital'],start:'2026-11-01',end:'2026-11-15',items:3250,volume:'52.800 imagens',discardedItems:410,discardedVolume:'8.400 imagens',status:'Apurado',created:'23/11/2026 15:25',owner:'Área de Faturamento',note:'Apuração com 8.400 imagens previamente contabilizadas em outros faturamentos.',
+      lineSummary:[{service:'digital',unit:'imagens',eligible:52800,discarded:8400}],
+      exclusionGroups:[
+        {service:'digital',unit:'imagens',reason:'Já contabilizado anteriormente',origin:'FAT20261000003',qty:6000},
+        {service:'digital',unit:'imagens',reason:'Já contabilizado anteriormente',origin:'FAT20261000008',qty:2400}
+      ]},
+    {id:'FAT20261100022',project:'anmsp',contract:'CT-2026-008',services:['index'],start:'2026-11-01',end:'2026-11-15',items:95,volume:'95 DCs',discardedItems:12,discardedVolume:'12 DCs',status:'Apurado',created:'23/11/2026 15:28',owner:'Usuário SOS',note:'Apuração com 12 DCs previamente contabilizadas em outro faturamento.',
+      lineSummary:[{service:'index',unit:'DCs',eligible:95,discarded:12}],
+      exclusionGroups:[{service:'index',unit:'DCs',reason:'Já contabilizado anteriormente',origin:'FAT20261000005',qty:12}]}
+  ];
+  const originFatsV14=[
+    {id:'FAT20261000003',project:'emgea',contract:'CT-2026-014',services:['digital'],start:'2026-10-01',end:'2026-10-15',items:260,volume:'6.000 imagens',status:'Faturado',created:'16/10/2026 11:10',owner:'Área de Faturamento',note:'Faturamento anterior de Digitalização.'},
+    {id:'FAT20261000008',project:'emgea',contract:'CT-2026-014',services:['digital'],start:'2026-10-16',end:'2026-10-31',items:90,volume:'2.400 imagens',status:'Faturado',created:'31/10/2026 16:05',owner:'Área de Faturamento',note:'Segundo Faturamento anterior de Digitalização.'},
+    {id:'FAT20261000005',project:'anmsp',contract:'CT-2026-008',services:['index'],start:'2026-10-01',end:'2026-10-15',items:12,volume:'12 DCs',status:'Faturado',created:'16/10/2026 12:20',owner:'Usuário SOS',note:'Faturamento anterior de Indexação.'}
+  ];
+  // Casos ilustrativos adicionais de registros Apurados com itens elegíveis.
+  // Mantemos os registros já criados no navegador, sem sobrescrevê-los.
+  const apuradosExemplo=[
+    {id:'FAT-0009',project:'anmsp',contract:'CT-2026-008',services:['digital'],start:'2026-10-01',end:'2026-10-31',items:150,volume:'2.250 imagens',discardedItems:12,discardedVolume:'340 imagens',status:'Apurado',created:'10/11/2026 14:20',owner:'Área de Faturamento',note:'Apuração concluída; aguardando faturamento.'},
+    {id:'FAT-0010',project:'anmrj',contract:'CT-2026-011',services:['index'],start:'2026-11-01',end:'2026-11-15',items:74,volume:'74 DCs',discardedItems:0,discardedVolume:'0 DCs',status:'Apurado',created:'16/11/2026 08:35',owner:'Usuário SOS',note:'Apuração de indexação concluída.'},
+    {id:'FAT-0011',project:'emgea',contract:'CT-2026-014',services:['index','digital'],start:'2026-11-01',end:'2026-11-15',items:215,volume:'Itens elegíveis',status:'Apurado',created:'17/11/2026 10:05',owner:'Área de Faturamento',note:'Exemplo com mais de uma linha de serviço.'}
+  ];
+  // Persistência isolada da v11. Migra uma única vez os FAT-0001... legados da v10.
+  const legacyStoreKey='docz-prototipo-faturamentos-v1';
+  const storeKey='docz-prototipo-faturamentos-v15';
+  const counterStoreKey='docz-prototipo-faturamentos-sequencial-v15';
+  let records=[],sequenceByMonth={};
+  try{
+    const savedCounter=JSON.parse(localStorage.getItem(counterStoreKey)||'{}');
+    if(savedCounter && typeof savedCounter==='object' && !Array.isArray(savedCounter))sequenceByMonth=savedCounter;
+  }catch{}
+  const isValidRecords=x=>Array.isArray(x) && x.every(r=>r&&r.id&&Array.isArray(r.services));
+  let previouslySaved=null,fromLegacy=false;
+  try{
+    const saved=JSON.parse(localStorage.getItem(storeKey)||'null');
+    if(isValidRecords(saved))previouslySaved=saved;
+    // Dados isolados desta versão, sem importar dados antigos.
+    // Mantém íntegra a carga inicial de exemplos.
+  }catch{}
+  const seedV7='amostra-apurados-v7';
+  const extrasV7=[
+    {project:'emgea',contract:'CT-2026-014',services:['digital'],start:'2026-11-01',end:'2026-11-15',items:3250,volume:'52.800 imagens',discardedItems:410,discardedVolume:'8.400 imagens',status:'Apurado',created:'23/11/2026 14:45',owner:'Área de Faturamento',note:'Exemplo demonstrativo: apuração concluída, pronta para faturar.'},
+    {project:'anmsp',contract:'CT-2026-008',services:['index'],start:'2026-11-01',end:'2026-11-15',items:95,volume:'95 DCs',discardedItems:12,discardedVolume:'12 DCs',status:'Apurado',created:'23/11/2026 14:43',owner:'Usuário SOS',note:'Exemplo demonstrativo: indexação apurada, aguardando faturamento.'},
+    {project:'anmrj',contract:'CT-2026-011',services:['digital'],start:'2026-11-01',end:'2026-11-15',items:240,volume:'4.200 imagens',status:'Apurado',created:'23/11/2026 14:40',owner:'Área de Faturamento',note:'Exemplo demonstrativo: itens elegíveis para faturamento.'}
+  ];
+  if(previouslySaved){
+    records=previouslySaved.filter(r=>r.demoSeed!=='amostra-abr-telecom-v8').map(r=>({
+      ...r,
+      status:r.status==='Consolidado'?'Apurado':r.status==='Corrigido'?'Faturado':r.status,
+      services:[...new Set(r.services.map(z=>z==='digital_normal'||z==='digital_urgente'?'digital':z))]
+    }));
+    if(fromLegacy){
+      // Complementa somente a migração inicial, sem reclassificar FATs existentes.
+      records=[...apuradosExemplo.filter(ex=>!records.some(r=>r.id===ex.id)),...records];
+      if(!records.some(r=>r.demoSeed===seedV7)){
+        const maxLegacy=Math.max(13,...records.map(r=>Number(String(r.id).replace(/^FAT-/,''))||0));
+        records=[...extrasV7.map((r,i)=>({...r,id:`FAT-${String(maxLegacy+i+1).padStart(4,'0')}`,demoSeed:seedV7})),...records];
+      }
+    }
+  }else{
+    // Demonstração inicial: preservar três registros Apurados em destaque.
+    records=[...casesV14,...originFatsV14,...apuradosExemplo,...sample];
+  }
+  // Demonstração FAT-0005 já estava cancelada na primeira versão de exemplo;
+  // exibimos que ela possui um espelho histórico decorrente de faturamento anterior.
+  records=records.map(r=>({...r,wasBilled:r.status==='Faturado'||r.wasBilled===true||
+    (r.id==='FAT-0005'&&r.status==='Cancelado')}));
+
+  // Numeração: FAT + AAAAMM (mês da CRIAÇÃO, não da competência) + sequência de 5 dígitos.
+  const monthFromCreated=r=>{
+    const m=String(r.created||'').match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+    return m&&Number(m[2])>=1&&Number(m[2])<=12?`${m[3]}${m[2]}`:'202611';
+  };
+  const validId=/^FAT(\d{6})(\d{5})$/;
+  const usedIds=new Set(),alreadyPreserved=new Set();
+  for(const r of records){
+    const m=String(r.id).match(validId);
+    if(m && !usedIds.has(r.id)){
+      usedIds.add(r.id);alreadyPreserved.add(r);
+      sequenceByMonth[m[1]]=Math.max(Number(sequenceByMonth[m[1]])||0,Number(m[2]));
+    }
+  }
+  const indexed=records.map((r,i)=>({r,i}));
+  // Sequenciar os legados em ordem cronológica dentro de cada mês.
+  indexed.sort((a,b)=>{
+    const parse=r=>{const m=String(r.created||'').match(/^(\d{2})\/(\d{2})\/(\d{4})\s*(\d{2})?:(\d{2})?/);return m?`${m[3]}${m[2]}${m[1]}${m[4]||'00'}${m[5]||'00'}`:'999999999999';};
+    return parse(a.r).localeCompare(parse(b.r))||a.i-b.i;
+  });
+  for(const {r} of indexed){
+    if(alreadyPreserved.has(r)){
+      // IDs already migrated are preserved (v11 reopen).
+      continue;
+    }
+    const month=monthFromCreated(r);
+    let seq=Number(sequenceByMonth[month])||0;
+    let newId;
+    do{seq++;newId=`FAT${month}${String(seq).padStart(5,'0')}`;}while(usedIds.has(newId));
+    r.id=newId;usedIds.add(newId);sequenceByMonth[month]=seq;
+  }
+  function nextFATId(date=new Date()){
+    const month=`${date.getFullYear()}${String(date.getMonth()+1).padStart(2,'0')}`;
+    let n=Number(sequenceByMonth[month])||0;
+    let id;
+    do{n++;id=`FAT${month}${String(n).padStart(5,'0')}`;}while(records.some(r=>r.id===id));
+    sequenceByMonth[month]=n;
+    try{localStorage.setItem(counterStoreKey,JSON.stringify(sequenceByMonth));}catch{}
+    return id;
+  }
+  try{
+    localStorage.setItem(storeKey,JSON.stringify(records));
+    localStorage.setItem(counterStoreKey,JSON.stringify(sequenceByMonth));
+  }catch{}
+  let modalMode='',editingId=null,selectedServices=new Set(),page=1,filtered=[],sortNewest=false;
+  const safe=t=>String(t??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+  const fmt=d=>d?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'—';
+  const actionIcons={
+    view:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
+    items:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r=".8"/><circle cx="3.5" cy="12" r=".8"/><circle cx="3.5" cy="18" r=".8"/></svg>',
+    report:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5h8l4 4V21H6zM14 2.5V7h4M9 12h6M9 16h6"/></svg>',
+    faturar:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5h9l4 4V21H6zM15 2.5V7h4M9 13l2.5 2.5L16 11"/></svg>',
+    cancel:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>'
+  };
+  const actionButton=(key,id,label,extra='',disabled=false)=>`<button type="button" class="action-icon ${key==='cancel'?'danger':key==='faturar'?'success':''}" data-action="${key}" data-id="${safe(id)}" title="${safe(label)}" aria-label="${safe(label)}" ${disabled?'disabled':''} ${extra}>${actionIcons[key]}</button>`;
+  const styleStatus=s=>({ 'Em apuração':'status-apuracao','Apurado':'status-apurado','Faturado':'status-faturado','Cancelado':'status-cancelado'}[s]||'status-apuracao');
+  function save(){try{localStorage.setItem(storeKey,JSON.stringify(records));localStorage.setItem(counterStoreKey,JSON.stringify(sequenceByMonth));}catch{}}
+  function opts(sel,items,placeholder){$(sel).innerHTML=(placeholder?`<option value="">${safe(placeholder)}</option>`:'')+items.map(x=>`<option value="${safe(x.value)}">${safe(x.label)}</option>`).join('');}
+  function projOpts(){return Object.entries(projects).map(([value,p])=>({value,label:p.label}));}
+  opts('f-project',projOpts(),'Todos');
+  opts('f-service',Object.entries(serviceLabels).map(([value,label])=>({value,label})),'Todos');
+  function filterContracts(){const p=$('f-project').value,old=$('f-contract').value;const unique=[...new Set((p?[projects[p]]:Object.values(projects)).flatMap(z=>z.contracts.map(k=>k.id)))];opts('f-contract',unique.map(value=>({value,label:value})),'Todos');$('f-contract').value=unique.includes(old)?old:'';}
+  $('f-project').addEventListener('change',filterContracts);filterContracts();
+  function showToast(msg,warn=false){const t=$('toast');t.textContent=msg;t.classList.toggle('warning',warn);t.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>t.classList.remove('show'),6500);}
+  function search(){const p=$('f-project').value,c=$('f-contract').value,l=$('f-service').value,s=$('f-status').value,a=$('f-start').value,b=$('f-end').value,q=$('quick').value.trim().toLowerCase();filtered=records.filter(r=>{
+    if(p&&r.project!==p)return false;if(c&&r.contract!==c)return false;if(l&&!r.services.includes(l))return false;if(s&&r.status!==s)return false;
+    if(a&&r.end<a)return false;if(b&&r.start>b)return false;
+    if(q&&!(`${r.id} ${projects[r.project]?.label} ${r.services.map(z=>serviceLabels[z]).join(' ')} ${r.status} ${r.contract}`.toLowerCase().includes(q)))return false;
+    return true;
+  });if(sortNewest)filtered.reverse();page=1;renderTable();}
+
+  const fmtN=n=>Number(n||0).toLocaleString('pt-BR');
+  const asCount=v=>typeof v==='number'?v:(Number(String(v??'').replace(/[^0-9]/g,''))||0);
+  const typeUnit=k=>k==='digital'?'imagens':'DCs';
+  // A HU02 será a fonte dos valores reais. O protótipo deriva exemplos para demonstrar o fluxo.
+  function lineSummary(r){
+    if(r.billingSnapshot?.lines?.length)return r.billingSnapshot.lines.map(x=>({...x}));
+    if(r.lineSummary?.length)return r.lineSummary.map(x=>({...x}));
+    if(r.services.length===2 && r.project==='emgea' && Number(r.items)===215){
+      return [
+        {service:'index',unit:'DCs',eligible:215,discarded:17},
+        {service:'digital',unit:'imagens',eligible:4200,discarded:360}
+      ];
+    }
+    return r.services.map(k=>({
+      service:k,unit:typeUnit(k),
+      eligible:k==='digital'?asCount(r.volume):asCount(r.items),
+      discarded:k==='digital'?asCount(r.discardedVolume):asCount(r.discardedItems)
+    }));
+  }
+  function exclusionGroups(r){
+    if(r.billingSnapshot?.exclusions)return r.billingSnapshot.exclusions.map(x=>({...x}));
+    if(Array.isArray(r.exclusionGroups))return r.exclusionGroups.map(x=>({...x}));
+    const originExamples={
+      'emgea:digital':['FAT20261000011','FAT20261000012'],
+      'emgea:index':['FAT20261000010'],
+      'anmsp:index':['FAT20261000001'],
+      'anmsp:digital':['FAT20261000002'],
+      'anmrj:index':['FAT20260900004'],
+      'anmrj:digital':['FAT20261100003']
+    };
+    return lineSummary(r).flatMap(line=>{
+      if(!line.discarded)return [];
+      const origins=originExamples[r.project+':'+line.service]||['FAT20261000009'];
+      const take=origins.length===2 && line.discarded>=2?Math.floor(line.discarded*0.7):line.discarded;
+      const rows=[{service:line.service,unit:line.unit,reason:'Já contabilizado anteriormente',origin:origins[0],qty:take}];
+      if(line.discarded-take)rows.push({service:line.service,unit:line.unit,reason:'Já contabilizado anteriormente',origin:origins[1],qty:line.discarded-take});
+      return rows;
+    });
+  }
+  function exclusionTable(groups){
+    if(!groups.length)return '<div class="detail-note">Nenhum item desconsiderado neste recorte.</div>';
+    return `<div class="exclusion-table"><table><thead><tr><th>Linha de serviço</th><th>Motivo</th><th>FAT de origem</th><th>Qtd. desconsiderada</th></tr></thead><tbody>${groups.map(g=>`<tr><td>${safe(serviceLabels[g.service]||g.service)}</td><td>${safe(g.reason)}</td><td>${records.some(r=>r.id===g.origin)?`<button type="button" class="issue" data-origin="${safe(g.origin)}" title="Consultar faturamento de origem ${safe(g.origin)}">${safe(g.origin)}</button>`:safe(g.origin||'—')}</td><td>${fmtN(g.qty)} ${safe(g.unit)}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+  function demoExcludedItemRows(r){
+    const groups=exclusionGroups(r);
+    return groups.slice(0,3).map((g,i)=>({
+      dc:`DC${String(2100+i*137).padStart(5,'0')}`,
+      service:g.service,
+      qty:Math.min(Number(g.qty),g.service==='index'?1:Math.max(25,Math.floor(g.qty/20))),
+      unit:g.unit,origin:g.origin,reason:g.reason
+    }));
+  }
+  function billingSnapshot(r){
+    if(r.billingSnapshot)return r.billingSnapshot;
+    const lines=lineSummary(r).map(x=>({...x}));
+    const exclusions=exclusionGroups(r).map(x=>({...x}));
+    const examples=demoExcludedItemRows(r);
+    return {fat:r.id,at:new Date().toISOString(),lines,exclusions,examples};
+  }
+
+  function renderTable(){const t=$('tbody'),size=Number($('page-size').value),pages=Math.max(1,Math.ceil(filtered.length/size));page=Math.min(Math.max(page,1),pages);const part=filtered.slice((page-1)*size,page*size);t.innerHTML=part.length?part.map(r=>{
+    const refs=r.services.map(x=>projects[r.project]?.references?.[x]??'Não configurada').join(' / ');
+    const canBill=r.status==='Apurado' && Number(r.items)>0;
+    const canReport=r.status==='Faturado'||(r.status==='Cancelado'&&r.wasBilled===true);
+    const canCancel=r.status==='Apurado'||r.status==='Faturado';
+    const act=`<div class="actionset">${actionButton('view',r.id,'Detalhar faturamento')}${canBill?actionButton('faturar',r.id,'Faturar'):''}${canReport?actionButton('report',r.id,r.status==='Cancelado'?'Relatório Histórico de Faturamento Cancelado':'Relatório de Faturamento'):''}${canCancel?actionButton('cancel',r.id,'Cancelar faturamento'):''}</div>`;
+    return `<tr><td><button class="issue" data-action="view" data-id="${r.id}">${r.id}</button></td><td style="white-space:normal;min-width:130px">${safe(projects[r.project]?.label||r.project)}</td><td>${safe(r.contract)}</td><td style="white-space:normal;min-width:120px">${safe(r.services.map(x=>serviceLabels[x]).join(' + '))}</td><td>${safe(refs)}</td><td>${fmt(r.start)} a ${fmt(r.end)}</td><td>${safe(r.items??'A apurar')}</td><td><span class="status ${styleStatus(r.status)}">${safe(r.status)}</span></td><td>${safe(r.created)}</td><td>${safe(r.owner)}</td><td>${act}</td></tr>`;
+  }).join(''):`<tr><td colspan="11" class="empty">Nenhum faturamento encontrado para os filtros informados.</td></tr>`;
+    $('pagenum').textContent=`${page} de ${pages}`;['first','prev'].forEach(x=>$(x).disabled=page===1);['next','last'].forEach(x=>$(x).disabled=page===pages);
+  }
+  $('btn-search').onclick=search;$('quick').addEventListener('input',search);$('page-size').onchange=()=>{page=1;renderTable()};
+  $('first').onclick=()=>{page=1;renderTable()};$('prev').onclick=()=>{page--;renderTable()};$('next').onclick=()=>{page++;renderTable()};$('last').onclick=()=>{page=Math.max(1,Math.ceil(filtered.length/Number($('page-size').value)));renderTable()};
+  function openModal(title,html,detail=false){$('modal-title').textContent=title;$('modal-content').innerHTML=html;document.querySelector('.modal').classList.toggle('detail-modal',detail);$('veil').classList.add('show');$('veil').setAttribute('aria-hidden','false');$('modal-close').focus();}
+  function closeModal(){$('veil').classList.remove('show');$('veil').setAttribute('aria-hidden','true');modalMode='';editingId=null;}
+  $('modal-close').onclick=closeModal;$('veil').addEventListener('mousedown',e=>{if(e.target===$('veil'))closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('veil').classList.contains('show'))closeModal()});
+  function setFormError(message){const e=$('form-error');e.textContent=message;e.classList.add('show')}
+  function formProjectChange(){const p=$('m-project').value;const previous=$('m-contract').value;opts('m-contract',projects[p].contracts.map(c=>({value:c.id,label:c.label})));$('m-contract').value=projects[p].contracts.some(c=>c.id===previous)?previous:projects[p].contracts[0].id;updateRefs()}
+  function openForm(){modalMode='new';editingId=null;selectedServices=new Set(['index','digital']);openModal('Novo Faturamento',$('form-template').innerHTML);
+    opts('m-project',projOpts());$('m-project').value=$('f-project').value||'emgea';if(!projects[$('m-project').value])$('m-project').value='emgea';formProjectChange();
+    $('m-start').value='2026-10-01';$('m-end').value='2026-10-31';$('m-note').value='';
+    $('form-submit').textContent='INICIAR APURAÇÃO';$('m-project').addEventListener('change',formProjectChange);
+    $('form-cancel').onclick=closeModal;$('billing-form').addEventListener('submit',submitForm);
+    renderServicePicker();
+  }
+  function renderServicePicker(){const sel=$('chosen-services');sel.innerHTML=[...selectedServices].map(s=>`<span class="chip">${safe(serviceLabels[s])}<button type="button" data-remove="${s}" aria-label="Remover ${safe(serviceLabels[s])}">×</button></span>`).join('')||'<span class="muted">Selecione uma ou mais linhas...</span>';
+    $('service-menu').innerHTML=Object.entries(serviceLabels).map(([id,name])=>`<label><input type="checkbox" data-service="${id}" ${selectedServices.has(id)?'checked':''}>${safe(name)}</label>`).join('');updateRefs();
+  }
+  function updateRefs(){const p=projects[$('m-project').value];const target=$('ref-items');if(!target||!p)return;target.innerHTML=[...selectedServices].map(s=>`<div class="refitem"><b>${safe(serviceLabels[s])}</b> &nbsp; → &nbsp; Etapa de referência: <b>${safe(p.references[s]||'Não configurada')}</b></div>`).join('')||'<div class="refitem" style="color:#75899a">Selecione uma linha para visualizar sua referência.</div>';}
+  $('modal-content').addEventListener('click',e=>{
+    const origin=e.target.closest('button[data-origin]');
+    if(!origin)return;
+    const target=records.find(r=>r.id===origin.dataset.origin);
+    if(target){e.preventDefault();showDetails(target);}
+  });
+  $('modal-content').addEventListener('click',e=>{
+    const rm=e.target.closest('[data-remove]');if(rm){e.preventDefault();selectedServices.delete(rm.dataset.remove);renderServicePicker();return;}
+    const trig=e.target.closest('#service-trigger');if(trig){const m=$('service-menu');m.classList.toggle('open');trig.setAttribute('aria-expanded',String(m.classList.contains('open')))}
+  });
+  $('modal-content').addEventListener('keydown',e=>{if(e.target.closest('#service-trigger')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();$('service-trigger').click()}});
+  $('modal-content').addEventListener('change',e=>{const ch=e.target.closest('[data-service]');if(ch){ch.checked?selectedServices.add(ch.dataset.service):selectedServices.delete(ch.dataset.service);renderServicePicker();$('service-menu').classList.add('open')}});
+  document.addEventListener('click',e=>{if($('service-menu')&&!e.target.closest('.line-chooser'))$('service-menu').classList.remove('open')});
+  function submitForm(e){e.preventDefault();const p=$('m-project').value,c=$('m-contract').value,a=$('m-start').value,b=$('m-end').value,n=$('m-note').value.trim();if(!p||!c||!a||!b||!selectedServices.size){setFormError('Informe projeto, contrato, ao menos uma linha de serviço e o período de apuração.');return;}if(a>b){setFormError('A Data Inicial não pode ser posterior à Data Final.');return;}
+    const now=new Date();const id=nextFATId(now);
+    const d=`${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    records.unshift({id,project:p,contract:c,services:[...selectedServices],start:a,end:b,items:null,volume:'A apurar',status:'Em apuração',created:d,owner:'Usuário do protótipo',note:n});save();closeModal();$('f-project').value='';filterContracts();$('f-service').value='';$('f-status').value='';$('f-start').value='';$('f-end').value='';$('quick').value='';search();showToast('Faturamento cadastrado para demonstração. Nenhum Job ou contabilização real foi executado.');}
+  $('btn-new').onclick=()=>openForm();
+  function showDetails(r){
+    modalMode='details';
+    const project=projects[r.project]||{label:r.project,references:{}};
+    const isProcessing=r.status==='Em apuração',isApurado=r.status==='Apurado';
+    const isFaturado=r.status==='Faturado',isCancelado=r.status==='Cancelado';
+    const lines=isProcessing?[]:lineSummary(r);
+    const groups=isProcessing?[]:exclusionGroups(r);
+    const canBill=isApurado&&Number(r.items)>0;
+    const canCancel=isApurado||isFaturado;
+    const canReport=isFaturado||(isCancelado&&r.wasBilled===true);
+    const field=(label,value,wide=false)=>`<div class="detail-field ${wide?'wide':''}"><dt>${label}</dt><dd>${safe(value)}</dd></div>`;
+    const details=`<section class="detail-section" aria-label="Dados gerais"><h3>Dados gerais</h3><dl class="detail-grid">
+      ${field('Número',r.id)}${field('Projeto',project.label)}
+      ${field('Contrato',r.contract)}${field('Período',`${fmt(r.start)} a ${fmt(r.end)}`)}
+      ${field('Criado em',r.created)}${field('Responsável',r.owner)}
+      ${field('Linha(s) de serviço',r.services.map(s=>serviceLabels[s]||s).join(' / '),true)}
+      ${field('Referência(s)',r.services.map(s=>project.references?.[s]||'Não configurada').join(' / '),true)}
+      ${field('Observações',r.note||'—',true)}
+    </dl></section>`;
+    const statusText=isProcessing?'Apuração em andamento. Nenhuma contabilização foi realizada.':
+      isApurado?'Apuração concluída. A confirmação de Faturar identificará o que será excluído e os FATs de origem.':
+      isFaturado?'Faturamento efetivado. O espelho histórico demonstrativo está preservado.':
+      'Registro cancelado. O espelho original permanece preservado quando houve faturamento.';
+    const lineRows=lines.map((line,i)=>`<tr><td>${i+1}</td><td>${safe(serviceLabels[line.service]||line.service)}</td><td>${safe(project.references?.[line.service]||'—')}</td><td>${safe(line.unit)}</td><td>${fmtN(line.eligible)}</td><td>${fmtN(line.discarded)}</td></tr>`).join('');
+    const results=isProcessing?'<div class="detail-note pending">Processamento em execução (Job). Nenhum resultado ou espelho definitivo foi gerado. Não é possível faturar ou cancelar neste momento.</div>':
+    `<div class="sum-head"><h4>Quantitativos por linha de serviço</h4><small>Unidades distintas não são somadas</small></div>
+     <div class="scroll-table"><table><thead><tr><th>#</th><th>Linha de serviço</th><th>Referência</th><th>Unidade</th><th>Elegíveis / contabilizados</th><th>Desconsiderados</th></tr></thead><tbody>${lineRows}</tbody></table></div>
+     <div class="sum-head"><h4>Itens desconsiderados — resumo por motivo e FAT de origem</h4><small>Sem listagem individual de DCs</small></div>
+     ${exclusionTable(groups)}
+     ${isApurado&&!canBill?'<div class="detail-note pending">MSG01 — Nenhum item elegível para faturamento. A ação Faturar e o relatório definitivo ficam indisponíveis; os motivos e FATs de origem permanecem disponíveis de forma consolidada.</div>':''}
+     ${isApurado&&canBill?'<div class="detail-note"><b>Antes de faturar:</b> a confirmação repetirá os quantitativos e os FATs de origem. Somente os elegíveis serão contabilizados. A relação individual dos desconsiderados integrará o relatório definitivo após faturar.</div>':''}
+     ${isFaturado?'<div class="snapshot-summary"><strong>Espelho histórico consolidado (simulação):</strong> contabilizados e desconsiderados preservados separadamente; cada desconsiderado já faturado mantém vínculo com seu FAT anterior. A solicitação automática do relatório definitivo é simulada na confirmação de faturamento.</div>':''}
+     ${isCancelado&&r.wasBilled?'<div class="detail-note pending">Espelho original preservado após cancelamento. O relatório disponível será histórico e não terá validade para cobrança vigente.</div>':''}
+     ${isCancelado&&!r.wasBilled?'<div class="detail-note">Cancelado antes da contabilização: sem espelho definitivo e sem ação Relatório.</div>':''}`;
+    const actions=`<div class="detail-actions">
+       ${canReport?`<button type="button" class="btn btn-blue" id="detail-report" title="${isCancelado?'Relatório Histórico de Faturamento Cancelado':'Relatório de Faturamento'}">${isCancelado?'RELATÓRIO HISTÓRICO':'RELATÓRIO DE FATURAMENTO'}</button>`:''}
+       ${canCancel?'<button type="button" class="btn danger-btn" id="detail-cancel">CANCELAR FATURAMENTO</button>':''}
+       ${isApurado?`<button type="button" class="btn btn-green" id="detail-bill" ${canBill?'':'disabled title="Nenhum item elegível"'}>FATURAR</button>`:''}
+       <button type="button" class="btn btn-gray" id="detail-close">FECHAR</button>
+    </div>`;
+    openModal(`Faturamento ${safe(r.id)}`,`<div class="detail-headline"><span class="status ${styleStatus(r.status)}">${safe(r.status)}</span><span class="demo-indicator">Consulta ilustrativa · sem integração</span></div>${details}<section class="detail-section"><h3>${isFaturado?'Resultado e espelho histórico':isCancelado?'Resultado histórico preservado':'Resultado da apuração'}</h3>${results}</section><div class="modal-bottom"><span class="legal">${statusText}</span>${actions}</div>`,true);
+    $('detail-close').onclick=closeModal;
+    if($('detail-bill'))$('detail-bill').onclick=()=>confirmBill(r);
+    if($('detail-cancel'))$('detail-cancel').onclick=()=>confirmCancel(r);
+    if($('detail-report'))$('detail-report').onclick=()=>exportReport(r);
+  }
+  // Fluxo ilustrativo de confirmação. Não cria arquivo, fila de processamento nem tela fictícia da Central.
+  // Ação única de relatório (definitivo/histórico); nenhum arquivo nem Central fictícia é criado.
+  function exportReport(r){
+    const historical=r.status==='Cancelado'&&r.wasBilled===true;
+    if(!(r.status==='Faturado'||historical)){
+      showToast('Relatório disponível apenas após faturamento efetivado.',true);return;
+    }
+    modalMode='report';
+    const label=historical?'Relatório Histórico de Faturamento Cancelado':'Relatório de Faturamento';
+    const filename=historical?`HISTORICO_CANCELADO_${r.id}.xlsx`:`FATURAMENTO_${r.id}.xlsx`;
+    const snap=billingSnapshot(r);
+    const summary=snap.lines.map(l=>`<tr><td>${safe(serviceLabels[l.service])}</td><td>${fmtN(l.eligible)} ${safe(l.unit)}</td><td>${fmtN(l.discarded)} ${safe(l.unit)}</td></tr>`).join('');
+    const sample=snap.examples?.length?snap.examples.map(x=>`<tr><td>${safe(x.dc)}</td><td>${fmtN(x.qty)} ${safe(x.unit)}</td><td>${safe(x.reason)}</td><td>${safe(x.origin||'—')}</td></tr>`).join(''):'<tr><td colspan="4">Sem itens desconsiderados.</td></tr>';
+    const warning=historical?'<div class="report-banner" role="note"><strong>HISTÓRICO CANCELADO — SEM VALIDADE PARA COBRANÇA VIGENTE</strong>O espelho original permanece preservado; nenhuma contabilização será refeita.</div>':'<div class="detail-note">Relatório definitivo do FAT contabilizado, com os desconsiderados separados dos itens faturados.</div>';
+    openModal(label,`<div class="confirm-text">
+      <p>Deseja solicitar o <b>${safe(label)}</b> do FAT <b>${safe(r.id)}</b>?</p>
+      ${warning}
+      <div class="three-tabs"><span>1 · Resumo</span><span>2 · Itens Contabilizados</span><span>3 · Itens Desconsiderados</span></div>
+      <div class="report-file-preview"><b>Arquivo previsto:</b><div style="font-family:monospace">${safe(filename)}</div><div class="report-legend">Os desconsiderados não integram a cobrança. Cada item previamente faturado mantém referência ao FAT que o contabilizou.</div></div>
+      <details class="report-preview-brief"><summary>Visualizar estrutura ilustrativa do conteúdo do relatório</summary>
+        <b>Resumo — quantitativos por linha</b>
+        <div class="exclusion-table"><table><thead><tr><th>Linha de serviço</th><th>Contabilizados</th><th>Desconsiderados</th></tr></thead><tbody>${summary}</tbody></table></div>
+        <p><b>Itens Contabilizados:</b> relação analítica dos itens do FAT, conforme espelho definitivo (sem listagem no protótipo).</p>
+        <b>Itens Desconsiderados — amostra ilustrativa de vínculos individuais</b>
+        <div class="exclusion-table"><table><thead><tr><th>DC</th><th>Qtd.</th><th>Motivo</th><th>FAT de origem</th></tr></thead><tbody>${sample}</tbody></table></div>
+        <p class="muted">Amostra apenas para demonstrar a estrutura. O sistema real relacionará todos os itens desconsiderados, não apenas os exemplos exibidos.</p>
+      </details>
+      <p>A solicitação será processada em segundo plano. O arquivo ficará disponível em <b>Relatórios &gt; Central de Downloads</b> após a conclusão, sujeito às regras de expiração.</p>
+      <p class="muted">Este protótipo não gera arquivo real nem executa integração com a Central de Downloads.</p>
+      </div><div class="modal-bottom"><span class="legal">Demonstração visual</span><div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn btn-gray" id="report-back">VOLTAR</button><button type="button" class="btn btn-blue" id="report-confirm">SOLICITAR RELATÓRIO</button></div></div>`);
+    $('report-back').onclick=()=>showDetails(r);
+    $('report-confirm').onclick=()=>{
+      openModal('Solicitação de relatório — demonstração',`<div class="confirm-text"><div class="detail-note"><b>${safe(label)}</b> — FAT <b>${safe(r.id)}</b>.</div><p>No DocZ, o relatório será processado em segundo plano e disponibilizado na <b>Central de Downloads</b> como <b>${safe(filename)}</b>.</p><p class="muted">Nenhuma solicitação real foi executada neste protótipo.</p></div><div class="modal-bottom"><span class="legal">Simulação sem integração</span><button type="button" class="btn btn-blue" id="report-ok">ENTENDI</button></div>`);
+      $('report-ok').onclick=closeModal;
+    };
+  }
+  function confirmBill(r){
+    if(r.status!=='Apurado'||!(Number(r.items)>0)){showToast('Faturar exige FAT Apurado com itens elegíveis.',true);return;}
+    modalMode='bill';
+    const lines=lineSummary(r),groups=exclusionGroups(r);
+    const lineRows=lines.map(l=>`<tr><td>${safe(serviceLabels[l.service])}</td><td>${fmtN(l.eligible)} ${safe(l.unit)}</td><td>${fmtN(l.discarded)} ${safe(l.unit)}</td></tr>`).join('');
+    const hasExcluded=groups.length>0;
+    const originText=hasExcluded?'<div class="warning-box" role="note"><b>Atenção: há itens não faturáveis neste recorte</b>Os itens já contabilizados nos FATs anteriores relacionados abaixo <b>não serão faturados novamente</b>. Somente os quantitativos elegíveis serão contabilizados após sua confirmação.</div>':'<div class="snapshot-summary">Nenhum item desconsiderado na apuração demonstrativa.</div>';
+    openModal('Confirmar Faturamento',`<div class="confirm-text">
+      <p><b>${safe(r.id)}</b> · ${safe(projects[r.project]?.label||r.project)} · Período ${fmt(r.start)} a ${fmt(r.end)}</p>
+      ${originText}
+      <div class="sum-head"><h4>Resumo por linha de serviço</h4></div>
+      <div class="exclusion-table"><table><thead><tr><th>Linha de serviço</th><th>Será contabilizado</th><th>Ficará de fora</th></tr></thead><tbody>${lineRows}</tbody></table></div>
+      ${hasExcluded?'<div class="sum-head"><h4>Exclusões identificadas — motivo e FAT de origem</h4><small>Quantitativos agrupados</small></div>'+exclusionTable(groups):''}
+      <p><b>Confirma a contabilização somente dos itens elegíveis?</b> Os desconsiderados serão preservados separadamente no espelho e relacionados individualmente, com seus FATs de origem quando aplicável, no relatório definitivo.</p>
+      <p class="muted">Na implementação real, a HU02 revalidará os quantitativos. Se houver alteração, a operação deverá ser interrompida para nova conferência, sem contabilização parcial.</p>
+      <p class="muted">Esta é uma simulação. Nenhum item ou arquivo real será contabilizado.</p>
+      </div><div class="modal-bottom"><span class="legal">HU03 · Confirmação de itens elegíveis e exclusões</span><div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn btn-gray" id="bill-back">VOLTAR</button><button type="button" class="btn btn-green" id="bill-confirm">CONFIRMAR FATURAMENTO</button></div></div>`);
+    $('bill-back').onclick=()=>showDetails(r);
+    $('bill-confirm').onclick=()=>{
+      if(r.status!=='Apurado'||!(Number(r.items)>0)){closeModal();showToast('A situação deste FAT não permite faturar.',true);return;}
+      r.billingSnapshot=billingSnapshot(r); // evidência preservada no protótipo, sem alterar itens anteriores
+      r.status='Faturado';r.wasBilled=true;r.reportRequestedDemo=true;
+      save();search();
+      const count=lines.length===1?`${fmtN(lines[0].eligible)} ${lines[0].unit}`:'quantitativos elegíveis por linha';
+      openModal('Faturamento efetivado — simulação',`<div class="confirm-text">
+        <div class="snapshot-summary"><strong>FAT ${safe(r.id)} → Faturado</strong><br>Contabilização demonstrativa: ${safe(count)}. Exclusões preservadas no espelho, com motivos e FATs de origem.</div>
+        <p>O <b>Relatório de Faturamento</b> foi marcado como <b>solicitado automaticamente (simulação)</b>. No sistema real, o arquivo será gerado em segundo plano e disponibilizado na <b>Central de Downloads</b>, com abas Resumo, Itens Contabilizados e Itens Desconsiderados.</p>
+        <p class="muted">Nenhum Job, contabilização ou solicitação à Central foi executado neste protótipo.</p>
+        </div><div class="modal-bottom"><span class="legal">Demonstrativo · espelho preservado localmente</span><div style="display:flex;gap:9px"><button type="button" class="btn btn-gray" id="bill-done-close">FECHAR</button><button type="button" class="btn btn-blue" id="bill-done-detail">VER FAT</button></div></div>`);
+      $('bill-done-close').onclick=closeModal;
+      $('bill-done-detail').onclick=()=>showDetails(r);
+    };
+  }
+  function confirmCancel(r){if(!['Apurado','Faturado'].includes(r.status)){showToast('O cancelamento só está disponível para faturamentos Apurados ou Faturados.',true);return;}modalMode='cancel';openModal('Cancelar Faturamento',`<div class="confirm-text">Deseja cancelar o faturamento <b>${r.id}</b>?<p>O registro continuará visível na listagem com situação <b>Cancelado</b>, para preservar a rastreabilidade.</p><p class="muted">No funcionamento real, o espelho histórico será preservado e a contabilização vigente será revertida de forma consistente, conforme a HU02. Esta ação é apenas ilustrativa.</p></div><div class="modal-bottom"><span class="legal">Simulação sem efeitos no DocZ</span><div style="display:flex;gap:10px"><button class="btn btn-gray" id="cancel-back">VOLTAR</button><button class="btn btn-green" id="cancel-confirm">CONFIRMAR CANCELAMENTO</button></div></div>`);$('cancel-back').onclick=()=>showDetails(r);$('cancel-confirm').onclick=()=>{r.wasBilled=r.wasBilled||r.status==='Faturado';r.status='Cancelado';save();closeModal();search();showToast(`${r.id} cancelado apenas na demonstração. O espelho histórico permanece preservado, quando houver.`)};}
+  $('tbody').addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b)return;const r=records.find(x=>x.id===b.dataset.id);if(!r)return;if(b.dataset.action==='view')showDetails(r);if(b.dataset.action==='report')exportReport(r);if(b.dataset.action==='faturar')confirmBill(r);if(b.dataset.action==='cancel')confirmCancel(r);});
+  $('menu-faturamentos').addEventListener('click',e=>{e.preventDefault();search()});
+  document.querySelectorAll('a[data-demo]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();showToast('Navegação ilustrativa. Este protótipo concentra-se na tela Gestão de Faturamentos.',true)}));
+  search();
+})();
+</script>
+</body>
+</html>
