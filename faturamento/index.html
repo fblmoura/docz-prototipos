@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DocZ | HU03 — Gestão de Faturamentos (v18)</title>
+<title>DocZ | HU03 — Gestão de Faturamentos (v20)</title>
 <style>
   :root{--navy:#263640;--navy2:#324553;--blue:#4c7896;--blue2:#37627e;--green:#6dac38;--green2:#3a812a;--gray:#e9e9e9;--border:#c9cdd0;--ink:#3c4449;--muted:#77828a;--paper:#f9f9f9;--shadow:0 9px 35px #0003}
   *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:var(--ink);background:#f2f2f2}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #408fcb;outline-offset:1px}button{border:0}a{color:#195c90;text-decoration:none}a:hover{text-decoration:underline}
@@ -92,6 +92,11 @@
   .warning-box{margin-top:14px;padding:12px 13px;border-left:4px solid #d1a03d;border-top:1px solid #e5d2a7;border-bottom:1px solid #e5d2a7;border-right:1px solid #e5d2a7;background:#fff8e9;color:#6c521d;line-height:1.5;font-size:11px}
   .warning-box b{display:block;margin-bottom:4px;color:#69450e}
   .bill-confirm-modal .warning-box .alert-inline{font-weight:700;display:inline;margin:0;color:#69450e}
+  .bill-success{font-size:13px;line-height:1.6;padding:5px 1px 3px}
+  .bill-success p{margin:0 0 12px}
+  .bill-success p:last-child{margin-bottom:0}
+  .bill-success-confirm{display:flex;align-items:center;gap:9px}
+  .bill-success-icon{display:inline-grid;place-items:center;flex-shrink:0;width:22px;height:22px;border-radius:50%;background:#edf6ec;color:#37822c;font-size:14px;font-weight:700}
   .bill-confirm-modal .modal-bottom{border-top:1px solid #e3e7ea;margin-top:15px;padding-top:14px;justify-content:flex-end}
   .bill-confirm-modal .modal-bottom .bill-confirm-buttons{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
   @media(max-width:490px){.bill-confirm-modal .modal-body{padding:16px 14px}.bill-figure-value{font-size:15px}.bill-figure{padding:10px}.bill-reason-row{gap:8px}.bill-confirm-modal .modal-bottom .btn{min-width:0}}
@@ -487,7 +492,7 @@
     const sample=snap.examples?.length?snap.examples.map(x=>`<tr><td>${safe(x.dc)}</td><td>${fmtN(x.qty)} ${safe(x.unit)}</td><td>${safe(x.reason)}</td><td>${safe(x.origin||'—')}</td></tr>`).join(''):'<tr><td colspan="4">Sem itens desconsiderados.</td></tr>';
     const warning=historical?'<div class="report-banner" role="note"><strong>HISTÓRICO CANCELADO — SEM VALIDADE PARA COBRANÇA VIGENTE</strong>O espelho original permanece preservado; nenhuma contabilização será refeita.</div>':'<div class="detail-note">Relatório definitivo do FAT contabilizado, com os desconsiderados separados dos itens faturados.</div>';
     openModal(label,`<div class="confirm-text">
-      <p>Deseja solicitar o <b>${safe(label)}</b> do FAT <b>${safe(r.id)}</b>?</p>
+      <p>Deseja solicitar o <b>${safe(label)}</b> do <b>${safe(r.id)}</b>?</p>
       ${warning}
       <div class="three-tabs"><span>1 · Resumo</span><span>2 · Itens Contabilizados</span><span>3 · Itens Desconsiderados</span></div>
       <div class="report-file-preview"><b>Arquivo previsto:</b><div style="font-family:monospace">${safe(filename)}</div></div>
@@ -539,14 +544,11 @@
       r.billingSnapshot=billingSnapshot(r); // evidência preservada no protótipo, sem alterar itens anteriores
       r.status='Faturado';r.wasBilled=true;r.reportRequestedDemo=true;
       save();search();
-      const count=lines.length===1?`${fmtN(lines[0].eligible)} ${lines[0].unit}`:'quantitativos elegíveis por linha';
-      openModal('Faturamento efetivado — simulação',`<div class="confirm-text">
-        <div class="snapshot-summary"><strong>FAT ${safe(r.id)} → Faturado</strong><br>Contabilização demonstrativa: ${safe(count)}. Exclusões preservadas no espelho, com motivos e FATs de origem.</div>
-        <p>O <b>Relatório de Faturamento</b> foi marcado como <b>solicitado automaticamente (simulação)</b>. No sistema real, o arquivo será gerado em segundo plano e disponibilizado na <b>Central de Downloads</b>, com abas Resumo, Itens Contabilizados e Itens Desconsiderados.</p>
-        <p class="muted">Nenhum Job, contabilização ou solicitação à Central foi executado neste protótipo.</p>
-        </div><div class="modal-bottom"><span class="legal">Demonstrativo · espelho preservado localmente</span><div style="display:flex;gap:9px"><button type="button" class="btn btn-gray" id="bill-done-close">FECHAR</button><button type="button" class="btn btn-blue" id="bill-done-detail">VER FAT</button></div></div>`);
+      openModal('Faturamento realizado com sucesso!',`<div class="bill-success">
+        <p class="bill-success-confirm"><span class="bill-success-icon" aria-hidden="true">✓</span>O faturamento <strong>${safe(r.id)}</strong> foi efetivado.</p>
+        <p>O relatório será gerado automaticamente e disponibilizado na <strong>Central de Downloads</strong>.</p>
+        </div><div class="modal-bottom bill-success-footer"><button type="button" class="btn btn-gray" id="bill-done-close">FECHAR</button></div>`,false,true);
       $('bill-done-close').onclick=closeModal;
-      $('bill-done-detail').onclick=()=>showDetails(r);
     };
   }
   function confirmCancel(r){if(!['Apurado','Faturado'].includes(r.status)){showToast('O cancelamento só está disponível para faturamentos Apurados ou Faturados.',true);return;}modalMode='cancel';openModal('Cancelar Faturamento',`<div class="confirm-text">Deseja cancelar o faturamento <b>${r.id}</b>?<p>O registro continuará visível na listagem com situação <b>Cancelado</b>, para preservar a rastreabilidade.</p><p class="muted">No funcionamento real, o espelho histórico será preservado e a contabilização vigente será revertida de forma consistente, conforme a HU02. Esta ação é apenas ilustrativa.</p></div><div class="modal-bottom"><span class="legal">Simulação sem efeitos no DocZ</span><div style="display:flex;gap:10px"><button class="btn btn-gray" id="cancel-back">VOLTAR</button><button class="btn btn-green" id="cancel-confirm">CONFIRMAR CANCELAMENTO</button></div></div>`);$('cancel-back').onclick=()=>showDetails(r);$('cancel-confirm').onclick=()=>{r.wasBilled=r.wasBilled||r.status==='Faturado';r.status='Cancelado';save();closeModal();search();showToast(`${r.id} cancelado apenas na demonstração. O espelho histórico permanece preservado, quando houver.`)};}
