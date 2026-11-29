@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DocZ | HU03 — Gestão de Faturamentos (v15)</title>
+<title>DocZ | HU03 — Gestão de Faturamentos (v18)</title>
 <style>
   :root{--navy:#263640;--navy2:#324553;--blue:#4c7896;--blue2:#37627e;--green:#6dac38;--green2:#3a812a;--gray:#e9e9e9;--border:#c9cdd0;--ink:#3c4449;--muted:#77828a;--paper:#f9f9f9;--shadow:0 9px 35px #0003}
   *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:var(--ink);background:#f2f2f2}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #408fcb;outline-offset:1px}button{border:0}a{color:#195c90;text-decoration:none}a:hover{text-decoration:underline}
@@ -68,6 +68,33 @@
   @media(max-width:1280px){.filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.date-pair{grid-column:1;grid-row:3}.filter-actions{grid-column:2;grid-row:3}.page{padding-left:14px;padding-right:14px}}
 
   @media(max-width:740px){.sidebar{width:53px}.logo{font-size:29px;letter-spacing:-3px;height:63px}.dotline,.side-search,.snav a:not(.heading),.snav .sub{display:none}.snav .heading{justify-content:center;padding:12px 4px;font-size:0}.snav .heading .sym{font-size:17px}.topbar,.page{margin-left:53px}.topbar span:not(.homolog){display:none}.page{padding:15px 9px 55px}.crumb{margin-bottom:16px}.filter-grid{grid-template-columns:1fr}.filter-grid .field{grid-template-columns:90px minmax(0,1fr)}.date-pair,.filter-actions{grid-column:auto;grid-row:auto}.filter-actions{justify-content:stretch}.filter-actions button{flex:1;padding:7px}.footer{left:53px}.modal{max-height:96vh}.modal-body{padding:14px}.formrow,.splitrow .formrow,.splitrow .formrow:last-child{grid-template-columns:1fr;gap:5px}.splitrow{gap:0}.infobox .explain{margin-left:0}.refitem{padding-left:4px}.modal-bottom{flex-wrap:wrap}.modal-head{font-size:14px}}
+  /* IU4 — confirmação compacta, com alerta e identificação completa do FAT */
+  .modal.bill-confirm-modal{width:min(625px,96vw)}
+  .bill-confirm-modal .modal-body{padding:19px 21px 17px}
+  .bill-confirm-meta{font-size:13px;color:#313f48;line-height:1.45;white-space:nowrap;overflow-x:auto;overflow-wrap:normal}
+  .bill-confirm-meta strong{font-weight:700}
+  .bill-service{margin-top:17px}
+  .bill-service+.bill-service{border-top:1px solid #e3e8ec;padding-top:12px}
+  .bill-service-title{font-weight:bold;color:#385b71;font-size:12px;margin-bottom:8px}
+  .bill-figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .bill-figure{border:1px solid #d9e0e4;background:#f5f8fa;border-radius:4px;padding:10px 13px}
+  .bill-figure-caption{font-size:11px;color:#677983;margin-bottom:5px}
+  .bill-figure-value{font-weight:bold;font-size:19px;color:#2d607e;overflow-wrap:anywhere}
+  .bill-figure--excluded .bill-figure-value{color:#505d66}
+  .bill-reasons{margin-top:16px}
+  .bill-reasons-title{font-size:12px;font-weight:bold;color:#385b71;margin-bottom:5px}
+  .bill-reason-row{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:9px 0;border-bottom:1px solid #e7eaed;font-size:11px;line-height:1.5}
+  .bill-reason-row:last-child{border-bottom:none}
+  .bill-reason-main{min-width:0}
+  .bill-reason-kind{font-weight:bold;color:#3f4f59}
+  .bill-reason-origin{color:#687985;white-space:normal}
+  .bill-reason-count{font-weight:bold;color:#3f4f59;white-space:nowrap;text-align:right}
+  .warning-box{margin-top:14px;padding:12px 13px;border-left:4px solid #d1a03d;border-top:1px solid #e5d2a7;border-bottom:1px solid #e5d2a7;border-right:1px solid #e5d2a7;background:#fff8e9;color:#6c521d;line-height:1.5;font-size:11px}
+  .warning-box b{display:block;margin-bottom:4px;color:#69450e}
+  .bill-confirm-modal .warning-box .alert-inline{font-weight:700;display:inline;margin:0;color:#69450e}
+  .bill-confirm-modal .modal-bottom{border-top:1px solid #e3e7ea;margin-top:15px;padding-top:14px;justify-content:flex-end}
+  .bill-confirm-modal .modal-bottom .bill-confirm-buttons{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+  @media(max-width:490px){.bill-confirm-modal .modal-body{padding:16px 14px}.bill-figure-value{font-size:15px}.bill-figure{padding:10px}.bill-reason-row{gap:8px}.bill-confirm-modal .modal-bottom .btn{min-width:0}}
 </style>
 </head>
 <body>
@@ -365,7 +392,7 @@
   }
   $('btn-search').onclick=search;$('quick').addEventListener('input',search);$('page-size').onchange=()=>{page=1;renderTable()};
   $('first').onclick=()=>{page=1;renderTable()};$('prev').onclick=()=>{page--;renderTable()};$('next').onclick=()=>{page++;renderTable()};$('last').onclick=()=>{page=Math.max(1,Math.ceil(filtered.length/Number($('page-size').value)));renderTable()};
-  function openModal(title,html,detail=false){$('modal-title').textContent=title;$('modal-content').innerHTML=html;document.querySelector('.modal').classList.toggle('detail-modal',detail);$('veil').classList.add('show');$('veil').setAttribute('aria-hidden','false');$('modal-close').focus();}
+  function openModal(title,html,detail=false,compactBill=false){$('modal-title').textContent=title;$('modal-content').innerHTML=html;document.querySelector('.modal').classList.toggle('detail-modal',detail);document.querySelector('.modal').classList.toggle('bill-confirm-modal',compactBill);$('veil').classList.add('show');$('veil').setAttribute('aria-hidden','false');$('modal-close').focus();}
   function closeModal(){$('veil').classList.remove('show');$('veil').setAttribute('aria-hidden','true');modalMode='';editingId=null;}
   $('modal-close').onclick=closeModal;$('veil').addEventListener('mousedown',e=>{if(e.target===$('veil'))closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('veil').classList.contains('show'))closeModal()});
   function setFormError(message){const e=$('form-error');e.textContent=message;e.classList.add('show')}
@@ -463,8 +490,8 @@
       <p>Deseja solicitar o <b>${safe(label)}</b> do FAT <b>${safe(r.id)}</b>?</p>
       ${warning}
       <div class="three-tabs"><span>1 · Resumo</span><span>2 · Itens Contabilizados</span><span>3 · Itens Desconsiderados</span></div>
-      <div class="report-file-preview"><b>Arquivo previsto:</b><div style="font-family:monospace">${safe(filename)}</div><div class="report-legend">Os desconsiderados não integram a cobrança. Cada item previamente faturado mantém referência ao FAT que o contabilizou.</div></div>
-      <details class="report-preview-brief"><summary>Visualizar estrutura ilustrativa do conteúdo do relatório</summary>
+      <div class="report-file-preview"><b>Arquivo previsto:</b><div style="font-family:monospace">${safe(filename)}</div></div>
+      <details class="report-preview-brief"><summary>Visualizar Estrutura do Conteúdo do Relatório</summary>
         <b>Resumo — quantitativos por linha</b>
         <div class="exclusion-table"><table><thead><tr><th>Linha de serviço</th><th>Contabilizados</th><th>Desconsiderados</th></tr></thead><tbody>${summary}</tbody></table></div>
         <p><b>Itens Contabilizados:</b> relação analítica dos itens do FAT, conforme espelho definitivo (sem listagem no protótipo).</p>
@@ -473,7 +500,6 @@
         <p class="muted">Amostra apenas para demonstrar a estrutura. O sistema real relacionará todos os itens desconsiderados, não apenas os exemplos exibidos.</p>
       </details>
       <p>A solicitação será processada em segundo plano. O arquivo ficará disponível em <b>Relatórios &gt; Central de Downloads</b> após a conclusão, sujeito às regras de expiração.</p>
-      <p class="muted">Este protótipo não gera arquivo real nem executa integração com a Central de Downloads.</p>
       </div><div class="modal-bottom"><span class="legal">Demonstração visual</span><div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn btn-gray" id="report-back">VOLTAR</button><button type="button" class="btn btn-blue" id="report-confirm">SOLICITAR RELATÓRIO</button></div></div>`);
     $('report-back').onclick=()=>showDetails(r);
     $('report-confirm').onclick=()=>{
@@ -485,19 +511,28 @@
     if(r.status!=='Apurado'||!(Number(r.items)>0)){showToast('Faturar exige FAT Apurado com itens elegíveis.',true);return;}
     modalMode='bill';
     const lines=lineSummary(r),groups=exclusionGroups(r);
-    const lineRows=lines.map(l=>`<tr><td>${safe(serviceLabels[l.service])}</td><td>${fmtN(l.eligible)} ${safe(l.unit)}</td><td>${fmtN(l.discarded)} ${safe(l.unit)}</td></tr>`).join('');
-    const hasExcluded=groups.length>0;
-    const originText=hasExcluded?'<div class="warning-box" role="note"><b>Atenção: há itens não faturáveis neste recorte</b>Os itens já contabilizados nos FATs anteriores relacionados abaixo <b>não serão faturados novamente</b>. Somente os quantitativos elegíveis serão contabilizados após sua confirmação.</div>':'<div class="snapshot-summary">Nenhum item desconsiderado na apuração demonstrativa.</div>';
-    openModal('Confirmar Faturamento',`<div class="confirm-text">
-      <p><b>${safe(r.id)}</b> · ${safe(projects[r.project]?.label||r.project)} · Período ${fmt(r.start)} a ${fmt(r.end)}</p>
-      ${originText}
-      <div class="sum-head"><h4>Resumo por linha de serviço</h4></div>
-      <div class="exclusion-table"><table><thead><tr><th>Linha de serviço</th><th>Será contabilizado</th><th>Ficará de fora</th></tr></thead><tbody>${lineRows}</tbody></table></div>
-      ${hasExcluded?'<div class="sum-head"><h4>Exclusões identificadas — motivo e FAT de origem</h4><small>Quantitativos agrupados</small></div>'+exclusionTable(groups):''}
-      <p><b>Confirma a contabilização somente dos itens elegíveis?</b> Os desconsiderados serão preservados separadamente no espelho e relacionados individualmente, com seus FATs de origem quando aplicável, no relatório definitivo.</p>
-      <p class="muted">Na implementação real, a HU02 revalidará os quantitativos. Se houver alteração, a operação deverá ser interrompida para nova conferência, sem contabilização parcial.</p>
-      <p class="muted">Esta é uma simulação. Nenhum item ou arquivo real será contabilizado.</p>
-      </div><div class="modal-bottom"><span class="legal">HU03 · Confirmação de itens elegíveis e exclusões</span><div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn btn-gray" id="bill-back">VOLTAR</button><button type="button" class="btn btn-green" id="bill-confirm">CONFIRMAR FATURAMENTO</button></div></div>`);
+    // Manter cada linha e sua unidade de medida separadas, inclusive em FATs mistos.
+    const lineBlocks=lines.map(l=>`<div class="bill-service">
+      <div class="bill-service-title">${safe(serviceLabels[l.service]||l.service)}</div>
+      <div class="bill-figures">
+        <div class="bill-figure"><div class="bill-figure-caption">A contabilizar</div><div class="bill-figure-value">${fmtN(l.eligible)} ${safe(l.unit)}</div></div>
+        <div class="bill-figure bill-figure--excluded"><div class="bill-figure-caption">Desconsiderados</div><div class="bill-figure-value">${fmtN(l.discarded)} ${safe(l.unit)}</div></div>
+      </div>
+    </div>`).join('');
+    const reasonRows=groups.map(g=>`<div class="bill-reason-row">
+      <div class="bill-reason-main">
+        ${lines.length>1?`<div class="bill-reason-origin">${safe(serviceLabels[g.service]||g.service)}</div>`:''}
+        <div class="bill-reason-kind">${safe(g.reason)}</div>
+        ${g.origin?`<div class="bill-reason-origin">FAT de origem: ${safe(g.origin)}</div>`:''}
+      </div>
+      <div class="bill-reason-count">${fmtN(g.qty)} ${safe(g.unit)}</div>
+    </div>`).join('');
+    openModal('Confirmar Faturamento',`<div class="bill-confirm">
+      <div class="bill-confirm-meta"><strong>${safe(r.id)}</strong> · ${safe(projects[r.project]?.label||r.project)} · Período ${fmt(r.start)} a ${fmt(r.end)}</div>
+      ${groups.length?`<div class="warning-box" role="note"><b>Atenção: há itens não faturáveis neste recorte</b>Itens já contabilizados em FATs anteriores <span class="alert-inline">não serão faturados novamente.</span></div>`:''}
+      ${lineBlocks}
+      ${groups.length?`<div class="bill-reasons"><div class="bill-reasons-title">Exclusões identificadas</div>${reasonRows}</div>`:''}
+      </div><div class="modal-bottom"><div class="bill-confirm-buttons"><button type="button" class="btn btn-gray" id="bill-back">VOLTAR</button><button type="button" class="btn btn-green" id="bill-confirm">CONFIRMAR FATURAMENTO</button></div></div>`,false,true);
     $('bill-back').onclick=()=>showDetails(r);
     $('bill-confirm').onclick=()=>{
       if(r.status!=='Apurado'||!(Number(r.items)>0)){closeModal();showToast('A situação deste FAT não permite faturar.',true);return;}
