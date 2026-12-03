@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DocZ | HU03 — Gestão de Faturamentos (v20)</title>
+<title>DocZ | HU03 — Gestão de Faturamentos (v22)</title>
 <style>
   :root{--navy:#263640;--navy2:#324553;--blue:#4c7896;--blue2:#37627e;--green:#6dac38;--green2:#3a812a;--gray:#e9e9e9;--border:#c9cdd0;--ink:#3c4449;--muted:#77828a;--paper:#f9f9f9;--shadow:0 9px 35px #0003}
   *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:var(--ink);background:#f2f2f2}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #408fcb;outline-offset:1px}button{border:0}a{color:#195c90;text-decoration:none}a:hover{text-decoration:underline}
@@ -208,95 +208,46 @@
     {id:'FAT-0010',project:'anmrj',contract:'CT-2026-011',services:['index'],start:'2026-11-01',end:'2026-11-15',items:74,volume:'74 DCs',discardedItems:0,discardedVolume:'0 DCs',status:'Apurado',created:'16/11/2026 08:35',owner:'Usuário SOS',note:'Apuração de indexação concluída.'},
     {id:'FAT-0011',project:'emgea',contract:'CT-2026-014',services:['index','digital'],start:'2026-11-01',end:'2026-11-15',items:215,volume:'Itens elegíveis',status:'Apurado',created:'17/11/2026 10:05',owner:'Área de Faturamento',note:'Exemplo com mais de uma linha de serviço.'}
   ];
-  // Persistência isolada da v11. Migra uma única vez os FAT-0001... legados da v10.
-  const legacyStoreKey='docz-prototipo-faturamentos-v1';
-  const storeKey='docz-prototipo-faturamentos-v15';
-  const counterStoreKey='docz-prototipo-faturamentos-sequencial-v15';
-  let records=[],sequenceByMonth={};
-  try{
-    const savedCounter=JSON.parse(localStorage.getItem(counterStoreKey)||'{}');
-    if(savedCounter && typeof savedCounter==='object' && !Array.isArray(savedCounter))sequenceByMonth=savedCounter;
-  }catch{}
-  const isValidRecords=x=>Array.isArray(x) && x.every(r=>r&&r.id&&Array.isArray(r.services));
-  let previouslySaved=null,fromLegacy=false;
+  // V22: mantém os dados demonstrativos da V21; a V20 publicada permanece intacta.
+  const storeKey='docz-prototipo-faturamentos-v21';
+  const counterStoreKey='docz-prototipo-faturamentos-sequencial-v21';
+  let records=[],sequenceByYear={};
+  const validId=/^FAT(\d{6})\/(\d{4})$/;
+  const yearFromCreated=r=>String(r.created||'').match(/^\d{2}\/\d{2}\/(\d{4})/)?.[1]||'2026';
+  const makeId=(seq,year)=>`FAT${String(seq).padStart(6,'0')}/${year}`;
+  const initial=[...casesV14,...originFatsV14,...apuradosExemplo,...sample];
+  const seedMap=new Map(),seedCounters={};
+  const dateKey=r=>{const m=String(r.created||'').match(/^(\d{2})\/(\d{2})\/(\d{4})\s*(\d{2}):(\d{2})/);return m?`${m[3]}${m[2]}${m[1]}${m[4]}${m[5]}`:'999999999999';};
+  for(const r of [...initial].sort((a,b)=>dateKey(a).localeCompare(dateKey(b)))){
+    const year=yearFromCreated(r);
+    seedCounters[year]=(seedCounters[year]||0)+1;
+    seedMap.set(r.id,makeId(seedCounters[year],year));
+  }
+  const seedId=id=>seedMap.get(id);
+  // Os vínculos de origem explícitos são renumerados juntamente com os respectivos registros.
+  const seeded=initial.map(r=>({...r,id:seedId(r.id),
+    wasBilled:r.status==='Faturado'||r.wasBilled===true,
+    ...(Array.isArray(r.exclusionGroups)?{exclusionGroups:r.exclusionGroups.map(g=>({...g,origin:g.origin?seedId(g.origin):g.origin}))}:{})
+  }));
   try{
     const saved=JSON.parse(localStorage.getItem(storeKey)||'null');
-    if(isValidRecords(saved))previouslySaved=saved;
-    // Dados isolados desta versão, sem importar dados antigos.
-    // Mantém íntegra a carga inicial de exemplos.
+    const counter=JSON.parse(localStorage.getItem(counterStoreKey)||'{}');
+    if(counter&&typeof counter==='object'&&!Array.isArray(counter))sequenceByYear=counter;
+    if(Array.isArray(saved)&&saved.length&&saved.every(r=>r&&validId.test(r.id)&&Array.isArray(r.services))&&new Set(saved.map(r=>r.id)).size===saved.length)records=saved;
   }catch{}
-  const seedV7='amostra-apurados-v7';
-  const extrasV7=[
-    {project:'emgea',contract:'CT-2026-014',services:['digital'],start:'2026-11-01',end:'2026-11-15',items:3250,volume:'52.800 imagens',discardedItems:410,discardedVolume:'8.400 imagens',status:'Apurado',created:'23/11/2026 14:45',owner:'Área de Faturamento',note:'Exemplo demonstrativo: apuração concluída, pronta para faturar.'},
-    {project:'anmsp',contract:'CT-2026-008',services:['index'],start:'2026-11-01',end:'2026-11-15',items:95,volume:'95 DCs',discardedItems:12,discardedVolume:'12 DCs',status:'Apurado',created:'23/11/2026 14:43',owner:'Usuário SOS',note:'Exemplo demonstrativo: indexação apurada, aguardando faturamento.'},
-    {project:'anmrj',contract:'CT-2026-011',services:['digital'],start:'2026-11-01',end:'2026-11-15',items:240,volume:'4.200 imagens',status:'Apurado',created:'23/11/2026 14:40',owner:'Área de Faturamento',note:'Exemplo demonstrativo: itens elegíveis para faturamento.'}
-  ];
-  if(previouslySaved){
-    records=previouslySaved.filter(r=>r.demoSeed!=='amostra-abr-telecom-v8').map(r=>({
-      ...r,
-      status:r.status==='Consolidado'?'Apurado':r.status==='Corrigido'?'Faturado':r.status,
-      services:[...new Set(r.services.map(z=>z==='digital_normal'||z==='digital_urgente'?'digital':z))]
-    }));
-    if(fromLegacy){
-      // Complementa somente a migração inicial, sem reclassificar FATs existentes.
-      records=[...apuradosExemplo.filter(ex=>!records.some(r=>r.id===ex.id)),...records];
-      if(!records.some(r=>r.demoSeed===seedV7)){
-        const maxLegacy=Math.max(13,...records.map(r=>Number(String(r.id).replace(/^FAT-/,''))||0));
-        records=[...extrasV7.map((r,i)=>({...r,id:`FAT-${String(maxLegacy+i+1).padStart(4,'0')}`,demoSeed:seedV7})),...records];
-      }
-    }
-  }else{
-    // Demonstração inicial: preservar três registros Apurados em destaque.
-    records=[...casesV14,...originFatsV14,...apuradosExemplo,...sample];
-  }
-  // Demonstração FAT-0005 já estava cancelada na primeira versão de exemplo;
-  // exibimos que ela possui um espelho histórico decorrente de faturamento anterior.
-  records=records.map(r=>({...r,wasBilled:r.status==='Faturado'||r.wasBilled===true||
-    (r.id==='FAT-0005'&&r.status==='Cancelado')}));
-
-  // Numeração: FAT + AAAAMM (mês da CRIAÇÃO, não da competência) + sequência de 5 dígitos.
-  const monthFromCreated=r=>{
-    const m=String(r.created||'').match(/^(\d{2})\/(\d{2})\/(\d{4})/);
-    return m&&Number(m[2])>=1&&Number(m[2])<=12?`${m[3]}${m[2]}`:'202611';
-  };
-  const validId=/^FAT(\d{6})(\d{5})$/;
-  const usedIds=new Set(),alreadyPreserved=new Set();
-  for(const r of records){
-    const m=String(r.id).match(validId);
-    if(m && !usedIds.has(r.id)){
-      usedIds.add(r.id);alreadyPreserved.add(r);
-      sequenceByMonth[m[1]]=Math.max(Number(sequenceByMonth[m[1]])||0,Number(m[2]));
-    }
-  }
-  const indexed=records.map((r,i)=>({r,i}));
-  // Sequenciar os legados em ordem cronológica dentro de cada mês.
-  indexed.sort((a,b)=>{
-    const parse=r=>{const m=String(r.created||'').match(/^(\d{2})\/(\d{2})\/(\d{4})\s*(\d{2})?:(\d{2})?/);return m?`${m[3]}${m[2]}${m[1]}${m[4]||'00'}${m[5]||'00'}`:'999999999999';};
-    return parse(a.r).localeCompare(parse(b.r))||a.i-b.i;
-  });
-  for(const {r} of indexed){
-    if(alreadyPreserved.has(r)){
-      // IDs already migrated are preserved (v11 reopen).
-      continue;
-    }
-    const month=monthFromCreated(r);
-    let seq=Number(sequenceByMonth[month])||0;
-    let newId;
-    do{seq++;newId=`FAT${month}${String(seq).padStart(5,'0')}`;}while(usedIds.has(newId));
-    r.id=newId;usedIds.add(newId);sequenceByMonth[month]=seq;
-  }
+  if(!records.length)records=seeded;
+  for(const r of records){const m=r.id.match(validId);if(m)sequenceByYear[m[2]]=Math.max(Number(sequenceByYear[m[2]])||0,Number(m[1]));}
   function nextFATId(date=new Date()){
-    const month=`${date.getFullYear()}${String(date.getMonth()+1).padStart(2,'0')}`;
-    let n=Number(sequenceByMonth[month])||0;
-    let id;
-    do{n++;id=`FAT${month}${String(n).padStart(5,'0')}`;}while(records.some(r=>r.id===id));
-    sequenceByMonth[month]=n;
-    try{localStorage.setItem(counterStoreKey,JSON.stringify(sequenceByMonth));}catch{}
+    const year=String(date.getFullYear());
+    let n=Number(sequenceByYear[year])||0,id;
+    do{n++;if(n>999999)throw new Error('Limite anual de identificadores atingido.');id=makeId(n,year);}while(records.some(r=>r.id===id));
+    sequenceByYear[year]=n;
+    try{localStorage.setItem(counterStoreKey,JSON.stringify(sequenceByYear));}catch{}
     return id;
   }
   try{
     localStorage.setItem(storeKey,JSON.stringify(records));
-    localStorage.setItem(counterStoreKey,JSON.stringify(sequenceByMonth));
+    localStorage.setItem(counterStoreKey,JSON.stringify(sequenceByYear));
   }catch{}
   let modalMode='',editingId=null,selectedServices=new Set(),page=1,filtered=[],sortNewest=false;
   const safe=t=>String(t??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
@@ -310,7 +261,7 @@
   };
   const actionButton=(key,id,label,extra='',disabled=false)=>`<button type="button" class="action-icon ${key==='cancel'?'danger':key==='faturar'?'success':''}" data-action="${key}" data-id="${safe(id)}" title="${safe(label)}" aria-label="${safe(label)}" ${disabled?'disabled':''} ${extra}>${actionIcons[key]}</button>`;
   const styleStatus=s=>({ 'Em apuração':'status-apuracao','Apurado':'status-apurado','Faturado':'status-faturado','Cancelado':'status-cancelado'}[s]||'status-apuracao');
-  function save(){try{localStorage.setItem(storeKey,JSON.stringify(records));localStorage.setItem(counterStoreKey,JSON.stringify(sequenceByMonth));}catch{}}
+  function save(){try{localStorage.setItem(storeKey,JSON.stringify(records));localStorage.setItem(counterStoreKey,JSON.stringify(sequenceByYear));}catch{}}
   function opts(sel,items,placeholder){$(sel).innerHTML=(placeholder?`<option value="">${safe(placeholder)}</option>`:'')+items.map(x=>`<option value="${safe(x.value)}">${safe(x.label)}</option>`).join('');}
   function projOpts(){return Object.entries(projects).map(([value,p])=>({value,label:p.label}));}
   opts('f-project',projOpts(),'Todos');
@@ -348,16 +299,18 @@
     if(r.billingSnapshot?.exclusions)return r.billingSnapshot.exclusions.map(x=>({...x}));
     if(Array.isArray(r.exclusionGroups))return r.exclusionGroups.map(x=>({...x}));
     const originExamples={
-      'emgea:digital':['FAT20261000011','FAT20261000012'],
-      'emgea:index':['FAT20261000010'],
-      'anmsp:index':['FAT20261000001'],
-      'anmsp:digital':['FAT20261000002'],
-      'anmrj:index':['FAT20260900004'],
-      'anmrj:digital':['FAT20261100003']
+      'emgea:digital':[seedId('FAT20261000003'),seedId('FAT20261000008')],
+      // Referência histórica ilustrativa de outra competência, não incluída na carga de amostra.
+      'emgea:index':['FAT000001/2025'],
+      'anmsp:index':[seedId('FAT20261000005')],
+      'anmsp:digital':[seedId('FAT-0004')],
+      'anmrj:index':['FAT000002/2025'],
+      'anmrj:digital':[seedId('FAT-0006')]
     };
     return lineSummary(r).flatMap(line=>{
       if(!line.discarded)return [];
-      const origins=originExamples[r.project+':'+line.service]||['FAT20261000009'];
+      const origins=(originExamples[r.project+':'+line.service]||['FAT000003/2025']).filter(id=>id&&id!==r.id);
+      if(!origins.length)return [{service:line.service,unit:line.unit,reason:'Sem produção adicional faturável',origin:null,qty:line.discarded}];
       const take=origins.length===2 && line.discarded>=2?Math.floor(line.discarded*0.7):line.discarded;
       const rows=[{service:line.service,unit:line.unit,reason:'Já contabilizado anteriormente',origin:origins[0],qty:take}];
       if(line.discarded-take)rows.push({service:line.service,unit:line.unit,reason:'Já contabilizado anteriormente',origin:origins[1],qty:line.discarded-take});
@@ -429,7 +382,11 @@
   function submitForm(e){e.preventDefault();const p=$('m-project').value,c=$('m-contract').value,a=$('m-start').value,b=$('m-end').value,n=$('m-note').value.trim();if(!p||!c||!a||!b||!selectedServices.size){setFormError('Informe projeto, contrato, ao menos uma linha de serviço e o período de apuração.');return;}if(a>b){setFormError('A Data Inicial não pode ser posterior à Data Final.');return;}
     const now=new Date();const id=nextFATId(now);
     const d=`${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-    records.unshift({id,project:p,contract:c,services:[...selectedServices],start:a,end:b,items:null,volume:'A apurar',status:'Em apuração',created:d,owner:'Usuário do protótipo',note:n});save();closeModal();$('f-project').value='';filterContracts();$('f-service').value='';$('f-status').value='';$('f-start').value='';$('f-end').value='';$('quick').value='';search();showToast('Faturamento cadastrado para demonstração. Nenhum Job ou contabilização real foi executado.');}
+    records.unshift({id,project:p,contract:c,services:[...selectedServices],start:a,end:b,items:null,volume:'A apurar',status:'Em apuração',created:d,owner:'Usuário do protótipo',note:n});save();closeModal();$('f-project').value='';filterContracts();$('f-service').value='';$('f-status').value='';$('f-start').value='';$('f-end').value='';$('quick').value='';search();openModal('Apuração iniciada com sucesso!',`<div class="bill-success">
+        <p class="bill-success-confirm"><span class="bill-success-icon" aria-hidden="true">✓</span>A apuração do faturamento <strong>${safe(id)}</strong> está sendo processada em segundo plano.</p>
+        <p>Você receberá um e-mail assim que a apuração for concluída.</p>
+        </div><div class="modal-bottom bill-success-footer"><span class="legal">Simulação sem envio real de e-mail</span><button type="button" class="btn btn-gray" id="apuration-done-close">FECHAR</button></div>`,false,true);
+      $('apuration-done-close').onclick=closeModal;}
   $('btn-new').onclick=()=>openForm();
   function showDetails(r){
     modalMode='details';
@@ -455,14 +412,14 @@
       isFaturado?'Faturamento efetivado. O espelho histórico demonstrativo está preservado.':
       'Registro cancelado. O espelho original permanece preservado quando houve faturamento.';
     const lineRows=lines.map((line,i)=>`<tr><td>${i+1}</td><td>${safe(serviceLabels[line.service]||line.service)}</td><td>${safe(project.references?.[line.service]||'—')}</td><td>${safe(line.unit)}</td><td>${fmtN(line.eligible)}</td><td>${fmtN(line.discarded)}</td></tr>`).join('');
-    const results=isProcessing?'<div class="detail-note pending">Processamento em execução (Job). Nenhum resultado ou espelho definitivo foi gerado. Não é possível faturar ou cancelar neste momento.</div>':
+    const results=isProcessing?'<div class="detail-note pending">Apuração em andamento. O usuário solicitante receberá um e-mail quando a apuração for concluída. Nenhum resultado ou espelho definitivo foi gerado. Não é possível faturar ou cancelar neste momento.</div>':
     `<div class="sum-head"><h4>Quantitativos por linha de serviço</h4><small>Unidades distintas não são somadas</small></div>
      <div class="scroll-table"><table><thead><tr><th>#</th><th>Linha de serviço</th><th>Referência</th><th>Unidade</th><th>Elegíveis / contabilizados</th><th>Desconsiderados</th></tr></thead><tbody>${lineRows}</tbody></table></div>
      <div class="sum-head"><h4>Itens desconsiderados — resumo por motivo e FAT de origem</h4><small>Sem listagem individual de DCs</small></div>
      ${exclusionTable(groups)}
      ${isApurado&&!canBill?'<div class="detail-note pending">MSG01 — Nenhum item elegível para faturamento. A ação Faturar e o relatório definitivo ficam indisponíveis; os motivos e FATs de origem permanecem disponíveis de forma consolidada.</div>':''}
      ${isApurado&&canBill?'<div class="detail-note"><b>Antes de faturar:</b> a confirmação repetirá os quantitativos e os FATs de origem. Somente os elegíveis serão contabilizados. A relação individual dos desconsiderados integrará o relatório definitivo após faturar.</div>':''}
-     ${isFaturado?'<div class="snapshot-summary"><strong>Espelho histórico consolidado (simulação):</strong> contabilizados e desconsiderados preservados separadamente; cada desconsiderado já faturado mantém vínculo com seu FAT anterior. A solicitação automática do relatório definitivo é simulada na confirmação de faturamento.</div>':''}
+     ${isFaturado?'<div class="snapshot-summary"><strong>Espelho histórico consolidado (simulação):</strong> contabilizados e desconsiderados preservados separadamente; cada desconsiderado já faturado mantém vínculo com seu FAT anterior. A geração automática do relatório definitivo é simulada na confirmação de faturamento; sua disponibilização é vinculada ao próprio FAT.</div>':''}
      ${isCancelado&&r.wasBilled?'<div class="detail-note pending">Espelho original preservado após cancelamento. O relatório disponível será histórico e não terá validade para cobrança vigente.</div>':''}
      ${isCancelado&&!r.wasBilled?'<div class="detail-note">Cancelado antes da contabilização: sem espelho definitivo e sem ação Relatório.</div>':''}`;
     const actions=`<div class="detail-actions">
@@ -477,8 +434,7 @@
     if($('detail-cancel'))$('detail-cancel').onclick=()=>confirmCancel(r);
     if($('detail-report'))$('detail-report').onclick=()=>exportReport(r);
   }
-  // Fluxo ilustrativo de confirmação. Não cria arquivo, fila de processamento nem tela fictícia da Central.
-  // Ação única de relatório (definitivo/histórico); nenhum arquivo nem Central fictícia é criado.
+  // Fluxo ilustrativo de relatório vinculado ao FAT; geração efetiva pertence à HU04.
   function exportReport(r){
     const historical=r.status==='Cancelado'&&r.wasBilled===true;
     if(!(r.status==='Faturado'||historical)){
@@ -486,7 +442,8 @@
     }
     modalMode='report';
     const label=historical?'Relatório Histórico de Faturamento Cancelado':'Relatório de Faturamento';
-    const filename=historical?`HISTORICO_CANCELADO_${r.id}.xlsx`:`FATURAMENTO_${r.id}.xlsx`;
+    const fileId=r.id.replace(/\//g,'-');
+    const filename=historical?`HISTORICO_CANCELADO_${fileId}.xlsx`:`FATURAMENTO_${fileId}.xlsx`;
     const snap=billingSnapshot(r);
     const summary=snap.lines.map(l=>`<tr><td>${safe(serviceLabels[l.service])}</td><td>${fmtN(l.eligible)} ${safe(l.unit)}</td><td>${fmtN(l.discarded)} ${safe(l.unit)}</td></tr>`).join('');
     const sample=snap.examples?.length?snap.examples.map(x=>`<tr><td>${safe(x.dc)}</td><td>${fmtN(x.qty)} ${safe(x.unit)}</td><td>${safe(x.reason)}</td><td>${safe(x.origin||'—')}</td></tr>`).join(''):'<tr><td colspan="4">Sem itens desconsiderados.</td></tr>';
@@ -494,6 +451,7 @@
     openModal(label,`<div class="confirm-text">
       <p>Deseja solicitar o <b>${safe(label)}</b> do <b>${safe(r.id)}</b>?</p>
       ${warning}
+      <p><b>Disponibilização:</b> vinculada a este faturamento na Gestão de Faturamentos (demonstração, sem geração real do arquivo).</p>
       <div class="three-tabs"><span>1 · Resumo</span><span>2 · Itens Contabilizados</span><span>3 · Itens Desconsiderados</span></div>
       <div class="report-file-preview"><b>Arquivo previsto:</b><div style="font-family:monospace">${safe(filename)}</div></div>
       <details class="report-preview-brief"><summary>Visualizar Estrutura do Conteúdo do Relatório</summary>
@@ -504,11 +462,11 @@
         <div class="exclusion-table"><table><thead><tr><th>DC</th><th>Qtd.</th><th>Motivo</th><th>FAT de origem</th></tr></thead><tbody>${sample}</tbody></table></div>
         <p class="muted">Amostra apenas para demonstrar a estrutura. O sistema real relacionará todos os itens desconsiderados, não apenas os exemplos exibidos.</p>
       </details>
-      <p>A solicitação será processada em segundo plano. O arquivo ficará disponível em <b>Relatórios &gt; Central de Downloads</b> após a conclusão, sujeito às regras de expiração.</p>
+      <p>A solicitação será processada em segundo plano. O arquivo ficará disponível no próprio faturamento, na tela <b>Gestão de Faturamentos</b>, após a conclusão, conforme as permissões de acesso. Você receberá um e-mail quando o arquivo estiver disponível.</p>
       </div><div class="modal-bottom"><span class="legal">Demonstração visual</span><div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn btn-gray" id="report-back">VOLTAR</button><button type="button" class="btn btn-blue" id="report-confirm">SOLICITAR RELATÓRIO</button></div></div>`);
     $('report-back').onclick=()=>showDetails(r);
     $('report-confirm').onclick=()=>{
-      openModal('Solicitação de relatório — demonstração',`<div class="confirm-text"><div class="detail-note"><b>${safe(label)}</b> — FAT <b>${safe(r.id)}</b>.</div><p>No DocZ, o relatório será processado em segundo plano e disponibilizado na <b>Central de Downloads</b> como <b>${safe(filename)}</b>.</p><p class="muted">Nenhuma solicitação real foi executada neste protótipo.</p></div><div class="modal-bottom"><span class="legal">Simulação sem integração</span><button type="button" class="btn btn-blue" id="report-ok">ENTENDI</button></div>`);
+      openModal('Solicitação de relatório — demonstração',`<div class="confirm-text"><div class="detail-note"><b>${safe(label)}</b> — <b>${safe(r.id)}</b>.</div><p>O relatório será processado em segundo plano e disponibilizado no próprio FAT, na <b>Gestão de Faturamentos</b>, como <b>${safe(filename)}</b>.</p><p>Você receberá um e-mail quando o relatório estiver disponível.</p><p class="muted">Nenhum arquivo ou e-mail real foi gerado neste protótipo.</p></div><div class="modal-bottom"><span class="legal">Simulação sem integração</span><button type="button" class="btn btn-blue" id="report-ok">ENTENDI</button></div>`);
       $('report-ok').onclick=closeModal;
     };
   }
@@ -544,10 +502,11 @@
       r.billingSnapshot=billingSnapshot(r); // evidência preservada no protótipo, sem alterar itens anteriores
       r.status='Faturado';r.wasBilled=true;r.reportRequestedDemo=true;
       save();search();
-      openModal('Faturamento realizado com sucesso!',`<div class="bill-success">
-        <p class="bill-success-confirm"><span class="bill-success-icon" aria-hidden="true">✓</span>O faturamento <strong>${safe(r.id)}</strong> foi efetivado.</p>
-        <p>O relatório será gerado automaticamente e disponibilizado na <strong>Central de Downloads</strong>.</p>
-        </div><div class="modal-bottom bill-success-footer"><button type="button" class="btn btn-gray" id="bill-done-close">FECHAR</button></div>`,false,true);
+      openModal('Faturamento solicitado com sucesso!',`<div class="bill-success">
+        <p class="bill-success-confirm"><span class="bill-success-icon" aria-hidden="true">✓</span>O faturamento <strong>${safe(r.id)}</strong> está sendo processado em segundo plano.</p>
+        <p>Você receberá um e-mail assim que o faturamento for concluído.</p>
+        <p>O relatório será gerado automaticamente e disponibilizado no próprio FAT, na <strong>Gestão de Faturamentos</strong>.</p>
+        </div><div class="modal-bottom bill-success-footer"><span class="legal">Simulação sem envio real de e-mail</span><button type="button" class="btn btn-gray" id="bill-done-close">FECHAR</button></div>`,false,true);
       $('bill-done-close').onclick=closeModal;
     };
   }
